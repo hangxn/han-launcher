@@ -58,8 +58,6 @@ import com.android.launcher3.util.SimpleBroadcastReceiver;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.widget.custom.CustomWidgetManager;
 
-import app.lws.launcherc.han.HanPrefs;
-
 public class LauncherAppState implements SafeCloseable {
 
     public static final String ACTION_FORCE_ROLOAD = "force-reload-launcher";
@@ -75,7 +73,6 @@ public class LauncherAppState implements SafeCloseable {
     private final IconCache mIconCache;
     private final InvariantDeviceProfile mInvariantDeviceProfile;
     private final RunnableList mOnTerminateCallback = new RunnableList();
-    private OnSharedPreferenceChangeListener mHanPrefsListener;
 
     // WORKAROUND: b/269335387 remove this after widget background listener is enabled
     /* Array of RemoteViews cached by Launcher process */
@@ -135,17 +132,6 @@ public class LauncherAppState implements SafeCloseable {
             mOnTerminateCallback.add(iconChangeTracker::close);
             MODEL_EXECUTOR.execute(observer::verifyIconChanged);
             LauncherPrefs.get(context).addListener(observer, THEMED_ICONS);
-            // Han Launcher: icon-pack / hidden-apps changes reload icons/model.
-            OnSharedPreferenceChangeListener hanListener = (prefs, key) -> {
-                if (HanPrefs.KEY_ICON_PACK.equals(key)) {
-                    MODEL_EXECUTOR.execute(observer::verifyIconChanged);
-                } else if (HanPrefs.KEY_HIDDEN_APPS.equals(key)) {
-                    mModel.forceReload();
-                }
-            };
-            LauncherPrefs.getPrefs(context)
-                    .registerOnSharedPreferenceChangeListener(hanListener);
-            mHanPrefsListener = hanListener;
             mOnTerminateCallback.add(
                     () -> LauncherPrefs.get(mContext).removeListener(observer, THEMED_ICONS));
 

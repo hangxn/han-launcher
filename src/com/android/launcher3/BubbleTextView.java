@@ -700,17 +700,6 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     }
 
     @Override
-    @Override
-    public void setText(CharSequence text, BufferType type) {
-        // Han Launcher: optional label-less home screen (drawer keeps labels).
-        if (mDisplay == DISPLAY_WORKSPACE
-                && !app.lws.launcherc.han.HanPrefs.INSTANCE.labelsEnabled(getContext())) {
-            super.setText("", type);
-            return;
-        }
-        super.setText(text, type);
-    }
-
     public void setTextColor(int color) {
         mTextColor = color;
         mTextColorStateList = null;

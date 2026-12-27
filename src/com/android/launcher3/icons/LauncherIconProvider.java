@@ -15,12 +15,8 @@
  */
 package com.android.launcher3.icons;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.pm.ActivityInfo;
-import android.content.pm.LauncherActivityInfo;
 import android.content.res.Resources;
-import android.graphics.drawable.Drawable;
 import android.content.res.XmlResourceParser;
 import android.text.TextUtils;
 import android.util.ArrayMap;
@@ -29,8 +25,6 @@ import android.util.Log;
 import com.android.launcher3.R;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.util.Themes;
-
-import app.lws.launcherc.han.IconPackManager;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -66,23 +60,6 @@ public class LauncherIconProvider extends IconProvider {
                 ? null : DISABLED_MAP;
     }
 
-    // Han Launcher: third-party icon pack override. The component is only
-    // available on these overloads, so the pack lookup happens here and
-    // falls back to the app's own icon when unmapped.
-    @Override
-    public Drawable getIcon(LauncherActivityInfo info, int iconDpi) {
-        Drawable packIcon = IconPackManager.INSTANCE.getIcon(
-                mContext, info.getComponentName(), iconDpi);
-        return packIcon != null ? packIcon : super.getIcon(info, iconDpi);
-    }
-
-    @Override
-    public Drawable getIcon(ActivityInfo info, int iconDpi) {
-        Drawable packIcon = IconPackManager.INSTANCE.getIcon(
-                mContext, new ComponentName(info.packageName, info.name), iconDpi);
-        return packIcon != null ? packIcon : super.getIcon(info, iconDpi);
-    }
-
     @Override
     protected ThemeData getThemeDataForPackage(String packageName) {
         return getThemedIconMap().get(packageName);
@@ -90,8 +67,7 @@ public class LauncherIconProvider extends IconProvider {
 
     @Override
     public String getSystemIconState() {
-        return super.getSystemIconState() + (mSupportsIconTheme ? ",with-theme" : ",no-theme")
-                + "," + IconPackManager.INSTANCE.identity(mContext);
+        return super.getSystemIconState() + (mSupportsIconTheme ? ",with-theme" : ",no-theme");
     }
 
     private Map<String, ThemeData> getThemedIconMap() {

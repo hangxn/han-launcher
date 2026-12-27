@@ -196,9 +196,6 @@ import com.android.launcher3.states.RotationHelper;
 import com.android.launcher3.testing.TestLogging;
 import com.android.launcher3.testing.shared.TestProtocol;
 import com.android.launcher3.touch.AllAppsSwipeController;
-
-import app.lws.launcherc.han.HanGestures;
-import app.lws.launcherc.han.HanGlass;
 import com.android.launcher3.uioverrides.plugins.PluginManagerWrapper;
 import com.android.launcher3.util.ActivityResultInfo;
 import com.android.launcher3.util.ActivityTracker;
@@ -1212,8 +1209,6 @@ public class Launcher extends StatefulActivity<LauncherState>
             }
         }
         updateDisallowBack();
-        // Han Launcher: real backdrop blur while the drawer is open (API 31+).
-        HanGlass.INSTANCE.setWindowBlur(this, ALL_APPS.equals(state));
     }
 
     /**
@@ -2130,8 +2125,6 @@ public class Launcher extends StatefulActivity<LauncherState>
                 break;
         }
         TestLogging.recordMotionEvent(TestProtocol.SEQUENCE_MAIN, "Touch event", ev);
-        // Han Launcher gestures: observe only, never consume.
-        HanGestures.INSTANCE.onTouch(this, ev, isInState(NORMAL));
         return super.dispatchTouchEvent(ev);
     }
 

@@ -47,8 +47,6 @@ import com.android.launcher3.LauncherState;
 import com.android.launcher3.anim.Interpolators;
 import com.android.launcher3.states.StateAnimationConfig;
 
-import app.lws.launcherc.han.HanPrefs;
-
 /**
  * TouchController to switch between NORMAL and ALL_APPS state.
  */
@@ -151,10 +149,6 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
             return true;
         }
         if (AbstractFloatingView.getTopOpenView(mLauncher) != null) {
-            return false;
-        }
-        // Han Launcher Standard mode: no app drawer, swipe-up does nothing.
-        if (mLauncher.isInState(NORMAL) && HanPrefs.INSTANCE.isStandardMode(mLauncher)) {
             return false;
         }
         if (!mLauncher.isInState(NORMAL) && !mLauncher.isInState(ALL_APPS)) {
