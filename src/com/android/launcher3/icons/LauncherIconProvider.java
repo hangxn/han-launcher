@@ -21,7 +21,7 @@ import android.graphics.drawable.Drawable;
 
 import app.lws.launcherc.han.IconPackManager;
 
-import com.android.launcher3.LauncherActivityInfo;
+import android.content.pm.LauncherActivityInfo;
 
 import android.content.Context;
 import android.content.res.Resources;
@@ -75,7 +75,7 @@ public class LauncherIconProvider extends IconProvider {
 
     @Override
     public Drawable getIcon(LauncherActivityInfo info, int iconDpi) {
-        Drawable d = IconPackManager.INSTANCE.getIcon(mContext, info.getComponent(), iconDpi);
+        Drawable d = IconPackManager.INSTANCE.getIcon(mContext, info.getComponentName(), iconDpi);
         return d != null ? d : super.getIcon(info, iconDpi);
     }
 
