@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  packages: read
 
 jobs:
   release:
@@ -19,6 +20,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - name: Build release APK
+        env:
+          USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x gradlew
           ./gradlew assembleChairWithoutQuickstepRelease
