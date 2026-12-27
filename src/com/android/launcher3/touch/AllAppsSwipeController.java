@@ -15,6 +15,8 @@
  */
 package com.android.launcher3.touch;
 
+import app.lws.launcherc.han.HanPrefs;
+
 import static com.android.launcher3.LauncherState.ALL_APPS;
 import static com.android.launcher3.LauncherState.NORMAL;
 import static com.android.launcher3.anim.Interpolators.EMPHASIZED;
@@ -149,6 +151,9 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
             return true;
         }
         if (AbstractFloatingView.getTopOpenView(mLauncher) != null) {
+            return false;
+        }
+        if (mLauncher.isInState(NORMAL) && HanPrefs.INSTANCE.isStandardMode(mLauncher)) {
             return false;
         }
         if (!mLauncher.isInState(NORMAL) && !mLauncher.isInState(ALL_APPS)) {
