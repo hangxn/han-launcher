@@ -19,6 +19,53 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.0.0
+
+- **Fixed app-drawer search bar**: the oversized pill and the mismatched
+  light-gray band above it in dark mode are gone. The search bar is now a
+  normal 52dp pill that follows the theme.
+- **Liquid glass**: translucent gradient + specular highlight edge on the
+  search bar, dock, folders, and app drawer, with real window backdrop
+  blur on Android 12+ while the drawer is open. Toggleable.
+- **Smoother motion**: faster, spring-like drawer/folder/page animations.
+- **Switchable home-screen models** (own implementation, inspired by the
+  mode switchers in OEM launchers):
+  - **Standar** — no app drawer (swipe-up disabled), new installs are
+    added to the home screen.
+  - **Laci** — classic home screen + app drawer.
+  - **Sederhana** — 3x3 grid with large icons and labels for readability.
+  - Style presets: Han (black-and-white), Kaca cair, Minimal (no home
+    labels), Warna dinamis.
+- **Icon pack support**: install any ADW/Nova/GO-style icon pack app,
+  then pick it in Han settings. `appfilter.xml` mappings plus
+  iconback/iconmask/iconupon compositing are supported; unmapped apps
+  keep their own icons.
+- **Material You**: accent colors follow the wallpaper on Android 12+,
+  plus a themed (monochrome) icons toggle.
+- **Customization**: grid size (3x3 / 4x4 / 5x5 / 6x5), hide apps,
+  show/hide home labels, black-and-white power-saver material.
+- **Gestures**: swipe down on the home screen for notifications,
+  double-tap to sleep (via an optional accessibility service that only
+  locks the screen, or via root).
+- **Local backup/restore**: export layout + settings to a zip file and
+  restore it later.
+- **Optional root features** (off by default, clearly labeled, every
+  action asks for confirmation): freeze/unfreeze apps
+  (`pm disable-user`, reversible — never uninstalls system apps),
+  force-stop, clear cache, decimal system animation scale, restart
+  SystemUI, advanced reboot menu (normal/recovery/bootloader).
+
+Settings live under long-press home → Settings → **Han Launcher**.
+
+> Root features need a rooted phone. They are disabled until you
+> explicitly turn them on in Han settings and grant the root prompt.
+> Freezing system apps can break phone functions — unfreeze them from
+> the same menu if something misbehaves. Reboot options restart the
+> phone immediately after confirmation.
+
+Planned features and honest status for the full wishlist live in
+[ROADMAP.md](ROADMAP.md).
+
 ## Install
 
 1. Download the APK from the

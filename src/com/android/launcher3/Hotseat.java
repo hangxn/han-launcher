@@ -55,6 +55,11 @@ public class Hotseat extends CellLayout implements Insettable {
 
         mQsb = LayoutInflater.from(context).inflate(R.layout.search_container_hotseat, this, false);
         addView(mQsb);
+        // Han Launcher liquid-glass dock background.
+        if (app.lws.launcherc.han.HanPrefs.INSTANCE.glassEnabled(context)) {
+            setBackground(app.lws.launcherc.han.HanGlass.INSTANCE
+                    .background(context, 28f, 0.8f));
+        }
     }
 
     /**

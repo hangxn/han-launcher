@@ -3,4 +3,12 @@
     <dimen name="qsb_widget_height">48dp</dimen>
     <dimen name="qsb_shadow_height">8dp</dimen>
     <dimen name="hotseat_qsb_space_default">24</dimen>
+
+    <!-- Han Launcher: app-drawer search bar. 52dp pill, small overlap so it
+         sits just under the status bar instead of floating over a tall
+         header band. -->
+    <dimen name="all_apps_search_bar_field_height">52dp</dimen>
+    <dimen name="all_apps_search_bar_content_overlap">16dp</dimen>
+    <dimen name="all_apps_header_top_margin">32dp</dimen>
+    <dimen name="all_apps_additional_top_padding_floating_search">8dp</dimen>
 </resources>

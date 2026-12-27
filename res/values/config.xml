@@ -41,7 +41,7 @@
     <integer name="config_searchHintAnimationDuration">50</integer>
 
     <!-- The duration of the PagedView page snap animation -->
-    <integer name="config_pageSnapAnimationDuration">750</integer>
+    <integer name="config_pageSnapAnimationDuration">550</integer>
 
     <!-- View tag key used to store SpringAnimation data. -->
     <item type="id" name="spring_animation_tag" />
@@ -63,7 +63,7 @@
     <integer name="config_dropAnimMaxDuration">500</integer>
 
     <!-- The duration of the UserFolder opening and closing animation -->
-    <integer name="config_materialFolderExpandDuration">200</integer>
+    <integer name="config_materialFolderExpandDuration">300</integer>
     <integer name="config_folderDelay">30</integer>
 
     <!-- The distance at which the animation should take the max duration -->
@@ -204,12 +204,12 @@
     <dimen name="swipe_back_window_corner_radius">40dp</dimen>
 
     <!-- The duration of the bottom sheet opening and closing animation -->
-    <integer name="config_bottomSheetOpenDuration">267</integer>
-    <integer name="config_bottomSheetCloseDuration">267</integer>
+    <integer name="config_bottomSheetOpenDuration">320</integer>
+    <integer name="config_bottomSheetCloseDuration">280</integer>
 
     <!-- The duration of the AllApps opening and closing animation -->
-    <integer name="config_allAppsOpenDuration">600</integer>
-    <integer name="config_allAppsCloseDuration">300</integer>
+    <integer name="config_allAppsOpenDuration">380</integer>
+    <integer name="config_allAppsCloseDuration">280</integer>
 
     <!-- The max scale for the wallpaper when it's zoomed in -->
     <item name="config_wallpaperMaxScale" format="float" type="dimen">0</item>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Han Launcher liquid-glass folder background (dark). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <gradient android:angle="270"
+        android:startColor="#CC2C2C32"
+        android:endColor="#B31A1A1E" />
+    <stroke android:width="1dp" android:color="#59FFFFFF" />
+    <corners android:radius="28dp" />
+</shape>
