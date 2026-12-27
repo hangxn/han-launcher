@@ -28,7 +28,7 @@ dependencyResolutionManagement {
         maven { url "https://maven.aliyun.com/repository/public" }
     }
 }
-rootProject.name = "LauncherC"
+rootProject.name = "han-launcher"
 include ':iconloaderlib'
 project(':iconloaderlib').projectDir = new File(rootDir, 'platform_frameworks_libs_systemui/iconloaderlib')
 
@@ -66,3 +66,4 @@ if (file("${PLATFORM_FRAMEWORKS_BASE_PATH}/packages/SystemUI/shared").exists()) 
     include ':quickstepcompatT'
     project(':quickstepcompatT').projectDir = new File("${PLATFORM_FRAMEWORKS_BASE_PATH}/quickstepcompat/quickstepcompatT")
 }
+

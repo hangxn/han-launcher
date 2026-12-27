@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="derived_app_name" translatable="false">LauncherC</string>
+    <string name="derived_app_name" translatable="false">Han Launcher</string>
 
     <string-array name="filtered_components">
         <item>@string/launcher_component</item>
     </string-array>
+    <string name="app_name">Han Launcher</string>
+    <string name="settings_button_text">Han Launcher settings</string>
 </resources>

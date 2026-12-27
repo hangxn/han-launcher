@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Han Launcher HX monogram, black-and-white. Based on the hangxn logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <path
+            android:pathData="M256,26 A230,230 0 1,1 255.9,26"
+            android:strokeWidth="6"
+            android:strokeColor="#FFFFFF"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M152,156 L152,356"
+            android:strokeWidth="42"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="square" />
+        <path
+            android:pathData="M152,256 L300,256"
+            android:strokeWidth="42"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="square" />
+        <path
+            android:pathData="M240,156 L360,356"
+            android:strokeWidth="42"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="square" />
+        <path
+            android:pathData="M360,156 L240,356"
+            android:strokeWidth="42"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="square" />
+    </group>
+</vector>
