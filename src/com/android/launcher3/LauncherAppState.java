@@ -135,9 +135,9 @@ public class LauncherAppState implements SafeCloseable {
             MODEL_EXECUTOR.execute(observer::verifyIconChanged);
             LauncherPrefs.get(context).addListener(observer, THEMED_ICONS);
         OnSharedPreferenceChangeListener hanListener = (prefs, key) -> {
-            if (HanPrefs.KEY_ICON_PACK.equals(key)) {
+            if ("han_icon_pack".equals(key)) {
                 MODEL_EXECUTOR.execute(observer::verifyIconChanged);
-            } else if (HanPrefs.KEY_HIDDEN_APPS.equals(key)) {
+            } else if ("han_hidden_apps".equals(key)) {
                 mModel.forceReload();
             }
         };
