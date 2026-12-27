@@ -16,6 +16,9 @@
 
 package com.android.launcher3;
 
+import app.lws.launcherc.han.HanGestures;
+import app.lws.launcherc.han.HanGlass;
+
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
 import static android.content.pm.ActivityInfo.CONFIG_UI_MODE;
@@ -1209,6 +1212,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             }
         }
         updateDisallowBack();
+        HanGlass.INSTANCE.setWindowBlur(this, ALL_APPS.equals(state));
     }
 
     /**
@@ -2125,6 +2129,7 @@ public class Launcher extends StatefulActivity<LauncherState>
                 break;
         }
         TestLogging.recordMotionEvent(TestProtocol.SEQUENCE_MAIN, "Touch event", ev);
+        HanGestures.INSTANCE.onTouch(this, ev, isInState(NORMAL));
         return super.dispatchTouchEvent(ev);
     }
 
