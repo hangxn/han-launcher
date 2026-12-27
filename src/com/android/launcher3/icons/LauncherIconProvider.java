@@ -15,6 +15,14 @@
  */
 package com.android.launcher3.icons;
 
+import android.content.ComponentName;
+import android.content.pm.ActivityInfo;
+import android.graphics.drawable.Drawable;
+
+import app.lws.launcherc.han.IconPackManager;
+
+import com.android.launcher3.LauncherActivityInfo;
+
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
@@ -66,8 +74,21 @@ public class LauncherIconProvider extends IconProvider {
     }
 
     @Override
+    public Drawable getIcon(LauncherActivityInfo info, int iconDpi) {
+        Drawable d = IconPackManager.INSTANCE.getIcon(mContext, info.getComponent(), iconDpi);
+        return d != null ? d : super.getIcon(info, iconDpi);
+    }
+
+    @Override
+    public Drawable getIcon(ActivityInfo info, int iconDpi) {
+        Drawable d = IconPackManager.INSTANCE.getIcon(mContext,
+                new ComponentName(info.packageName, info.name), iconDpi);
+        return d != null ? d : super.getIcon(info, iconDpi);
+    }
+
+    @Override
     public String getSystemIconState() {
-        return super.getSystemIconState() + (mSupportsIconTheme ? ",with-theme" : ",no-theme");
+        return super.getSystemIconState() + (mSupportsIconTheme ? ",with-theme" : ",no-theme") + "," + IconPackManager.INSTANCE.identity(mContext);
     }
 
     private Map<String, ThemeData> getThemedIconMap() {
