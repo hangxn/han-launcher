@@ -25,6 +25,13 @@ object HanPrefs {
     const val KEY_PREV_GRID = "han_prev_grid"
     const val KEY_GOOGLE_SEARCH = "han_google_search"
     const val KEY_INFO_WIDGET = "han_info_widget"
+    const val KEY_DOCK_BORDER = "han_dock_border"
+    const val KEY_GLASS_OPACITY = "han_glass_opacity"
+    const val KEY_GLASS_BORDER = "han_glass_border"
+    const val KEY_GLASS_RADIUS = "han_glass_radius"
+    const val KEY_SCROLL_EFFECT = "han_scroll_effect"
+    const val KEY_SCROLL_SPEED = "han_scroll_speed"
+    const val KEY_AUTO_ITEM_IDS = "han_auto_item_ids"
 
     const val MODE_STANDARD = "standard"
     const val MODE_DRAWER = "drawer"
