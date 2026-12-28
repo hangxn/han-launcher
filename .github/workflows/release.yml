@@ -30,13 +30,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.2.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.2.0" --notes "Han Launcher v2.2.0
+          gh release create v2.3.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.3.0" --notes "Han Launcher v2.3.0
 
-          Perbaikan besar dari laporan tes HP:
-          - Dock + Google Search bar tampil benar, ikon dock tidak ketutup lagi
-          - Liquid glass bisa diatur sendiri: slider transparansi, border, radius + preview
-          - Border dock ala iOS bisa dinyalakan/dimatikan
-          - Mode Standar: aplikasi otomatis pindah dari laci ke home screen, aplikasi baru langsung masuk home, balik ke Laci layout manual aman
-          - Animasi gulir home: Klasik, Kubus, Kartu, Lipatan, Zoom, Putar, Pudar + slider kecepatan
+          - Liquid glass asli (library QWEA0, MIT): refraksi + dispersi di dock, Google Search, info pill, menu tekan lama
+          - Slider kaca: transparansi, border, radius, refraksi + sorotan sensor opsional
+          - Pengaturan baru model kartu kategori: Ikon, Layar Utama, Dock & Kaca, Laci Aplikasi, Gerakan & Animasi, Lainnya
+          - Menu tekan lama home baru: pratinjau wallpaper, Wallpaper & gaya, Pengaturan Han, Efek Atmosfer, Widget, Edit Layar Utama, Daftar Aplikasi
+          - Efek Atmosfer: Redup, Vignette, Cahaya, Kabut + intensitas
 
           Universal APK Android 9+. Update aman, layout tersimpan."
