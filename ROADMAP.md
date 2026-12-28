@@ -11,6 +11,12 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.2.0
+- Dock/search geometry root-cause fix (qsb_widget_height was 0dp)
+- Adjustable liquid glass sliders + live preview; iOS dock border toggle
+- Standard mode auto-populate (auto-added tracked, manual layout safe)
+- Workspace page scroll effects (cube/card/fold/zoom/rotate/fade) + speed
+
 ## Shipped in v2.1.0
 
 - Floating iPhone-style glass dock pill (fixes tall empty dock)

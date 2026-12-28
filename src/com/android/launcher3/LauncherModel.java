@@ -196,6 +196,8 @@ public class LauncherModel extends LauncherApps.Callback implements InstallSessi
             @NonNull final String packageName, @NonNull final UserHandle user) {
         int op = PackageUpdatedTask.OP_UPDATE;
         enqueueModelUpdateTask(new PackageUpdatedTask(op, user, packageName));
+        // Han Launcher: Mode Standar reconcile (marked auto-add).
+        enqueueModelUpdateTask(new app.lws.launcherc.han.HanStandardModeTask());
     }
 
     @Override
@@ -215,6 +217,8 @@ public class LauncherModel extends LauncherApps.Callback implements InstallSessi
     public void onPackageAdded(@NonNull final String packageName, @NonNull final UserHandle user) {
         int op = PackageUpdatedTask.OP_ADD;
         enqueueModelUpdateTask(new PackageUpdatedTask(op, user, packageName));
+        // Han Launcher: Mode Standar reconcile (marked auto-add).
+        enqueueModelUpdateTask(new app.lws.launcherc.han.HanStandardModeTask());
     }
 
     @Override

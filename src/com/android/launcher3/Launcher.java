@@ -1283,6 +1283,19 @@ public class Launcher extends StatefulActivity<LauncherState>
         if (hanInfo instanceof app.lws.launcherc.han.HanInfoView) {
             ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
         }
+        // Han Launcher v2.2: Mode Standar reconcile (idempotent; covers
+        // installs while the launcher was dead / model not yet loaded).
+        try {
+            if (app.lws.launcherc.han.HanPrefs.INSTANCE.isStandardMode(this)
+                    || !app.lws.launcherc.han.HanPrefs.INSTANCE
+                            .autoItemIds(this).isEmpty()) {
+                LauncherAppState.getInstance(this).getModel()
+                    .enqueueModelUpdateTask(
+                            new app.lws.launcherc.han.HanStandardModeTask());
+            }
+        } catch (Exception e) {
+            // Decorative reconcile; never break onResume.
+        }
         // Landscape rotation is handled by upstream RotationHelper
         // (pref_allowRotation, exposed in Han settings).
         TraceHelper.INSTANCE.endSection(traceToken);

@@ -274,6 +274,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
         mBackground = (GradientDrawable) ResourcesCompat.getDrawable(getResources(),
                 R.drawable.round_rect_folder, getContext().getTheme());
+        // Han Launcher v2.2: user-adjustable liquid glass on the folder.
+        if (mBackground != null) {
+            app.lws.launcherc.han.HanGlass.INSTANCE
+                    .applyToGradient(getContext(), mBackground, 28f);
+        }
 
         mContent = findViewById(R.id.folder_content);
         mContent.setPadding(paddingLeftRight, dp.folderContentPaddingTop, paddingLeftRight, 0);

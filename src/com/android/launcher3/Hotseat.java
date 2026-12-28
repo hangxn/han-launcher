@@ -118,11 +118,25 @@ public class Hotseat extends CellLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        if (!grid.isVerticalBarLayout() && !showQsb && !grid.isQsbInline) {
-            // Search bar hidden by the user: move the icon row (and its dock
-            // pill) down into the reserved QSB space instead of leaving a
-            // tall empty gap under the icons.
-            padding.top += grid.hotseatQsbSpace + grid.hotseatQsbVisualHeight;
+        if (!grid.isVerticalBarLayout()) {
+            // Han Launcher v2.2: own explicit geometry. Root causes of the
+            // v2.1 screenshot bug: qsb_widget_height was 0dp in the base, so
+            // DeviceProfile reserved no QSB height and the search pill was
+            // measured 0px tall (invisible), while hotseat padding math
+            // (bottom space 48dp, QSB space 0) put the icon row where the
+            // dock pill rect did not hug it, clipping the dock icons.
+            // Layout top->bottom: [Google search pill] gap [dock pill]
+            // bottom pad. The icon CellLayout container sits inside the
+            // dock pill; dispatchDraw reads its real bounds.
+            float density = getResources().getDisplayMetrics().density;
+            int searchH = showQsb ? Math.round(52f * density) : 0;
+            int gap = showQsb ? Math.round(8f * density) : 0;
+            int dockPad = Math.round(6f * density);
+            int bottomPad = Math.round(10f * density);
+            lp.height = searchH + gap + grid.hotseatCellHeightPx
+                    + 2 * dockPad + bottomPad;
+            padding.top = searchH + gap + dockPad;
+            padding.bottom = dockPad + bottomPad;
         }
         setPadding(padding.left, padding.top, padding.right, padding.bottom);
         setLayoutParams(lp);
@@ -133,6 +147,9 @@ public class Hotseat extends CellLayout implements Insettable {
     /** Re-apply dock/search-bar state after returning from Han settings. */
     public void refreshHanDock() {
         mDockBackground = null;
+        if (mQsb instanceof app.lws.launcherc.han.HanSearchBar) {
+            ((app.lws.launcherc.han.HanSearchBar) mQsb).refreshGlass();
+        }
         if (mLastInsets != null && mActivity != null) {
             setInsets(mLastInsets);
         }
@@ -148,7 +165,9 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void dispatchDraw(Canvas canvas) {
         DeviceProfile dp = mActivity != null ? mActivity.getDeviceProfile() : null;
-        if (dp != null && getWidth() > 0 && getHeight() > 0) {
+        boolean borderOn = app.lws.launcherc.han.HanPrefs.INSTANCE
+                .dockBorderEnabled(getContext());
+        if (borderOn && dp != null && getWidth() > 0 && getHeight() > 0) {
             if (mDockBackground == null) {
                 mDockBackground = app.lws.launcherc.han.HanGlass.INSTANCE
                         .background(getContext(), 30f, 1f);
@@ -156,18 +175,23 @@ public class Hotseat extends CellLayout implements Insettable {
             float density = getResources().getDisplayMetrics().density;
             int side = Math.round(12f * density);
             int pad = Math.round(6f * density);
+            // Pill hugs the REAL icon container bounds, so icons are always
+            // fully inside and vertically centered in every mode/grid.
+            View icons = getShortcutsAndWidgets();
             Rect pill = new Rect();
             if (dp.isVerticalBarLayout()) {
-                int cellW = dp.hotseatCellHeightPx;
-                int left = getPaddingLeft() - pad;
-                pill.set(left, side, left + cellW + 2 * pad, getHeight() - side);
+                pill.set(Math.max(0, icons.getLeft() - pad), side,
+                        Math.min(getWidth(), icons.getRight() + pad),
+                        getHeight() - side);
             } else {
-                int top = Math.max(0, getPaddingTop() - pad);
-                int bottom = getPaddingTop() + dp.hotseatCellHeightPx + pad;
-                pill.set(side, top, getWidth() - side, Math.min(bottom, getHeight()));
+                pill.set(side, Math.max(0, icons.getTop() - pad),
+                        getWidth() - side,
+                        Math.min(getHeight(), icons.getBottom() + pad));
             }
-            mDockBackground.setBounds(pill);
-            mDockBackground.draw(canvas);
+            if (pill.width() > 0 && pill.height() > 0) {
+                mDockBackground.setBounds(pill);
+                mDockBackground.draw(canvas);
+            }
         }
         super.dispatchDraw(canvas);
     }
@@ -220,8 +244,11 @@ public class Hotseat extends CellLayout implements Insettable {
         if (maxWidth > 0 && width > maxWidth) {
             width = maxWidth;
         }
+        // v2.2: explicit 52dp. dp.hotseatQsbHeight came from
+        // qsb_widget_height=0dp in the base, which made the pill invisible.
+        int searchH = Math.round(52f * getResources().getDisplayMetrics().density);
         mQsb.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp.hotseatQsbHeight, MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(searchH, MeasureSpec.EXACTLY));
     }
 
     @Override
@@ -240,9 +267,23 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         int right = left + qsbMeasuredWidth;
 
-        int bottom = b - t - dp.getQsbOffsetY();
-        int top = bottom - dp.hotseatQsbHeight;
-        mQsb.layout(left, top, right, bottom);
+        if (dp.isQsbInline) {
+            int bottom = b - t - dp.getQsbOffsetY();
+            int top = bottom - mQsb.getMeasuredHeight();
+            mQsb.layout(left, top, right, bottom);
+        } else {
+            // v2.2: search pill sits ABOVE the dock pill, aligned to the
+            // same 12dp side margins, never overlapping the icon row.
+            float density = getResources().getDisplayMetrics().density;
+            int side = Math.round(12f * density);
+            int gap = Math.round(8f * density);
+            int dockPad = Math.round(6f * density);
+            int searchH = mQsb.getMeasuredHeight();
+            int dockTop = getShortcutsAndWidgets().getTop() - dockPad;
+            int searchBottom = dockTop - gap;
+            int searchTop = Math.max(0, searchBottom - searchH);
+            mQsb.layout(side, searchTop, (r - l) - side, searchTop + searchH);
+        }
     }
 
     /**

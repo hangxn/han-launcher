@@ -19,6 +19,23 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.2.0
+
+- **Dock/search geometry fixed**: the base `qsb_widget_height` was 0dp,
+  so the Google search pill measured 0px (invisible) and the dock pill
+  clipped the dock icons. Hotseat now uses explicit geometry: Google
+  search pill above an iPhone-style dock pill that hugs the real icon
+  container bounds; icons fully visible and centered.
+- **Adjustable liquid glass**: opacity, border intensity, and corner
+  radius sliders with live preview, applied to dock, search, folder,
+  drawer search, and info pill.
+- **iOS dock border toggle**: turn the floating dock pill on/off.
+- **Standard mode auto-populate**: switching to Mode Standar places all
+  installed apps on home screens; switching back removes only the
+  auto-added items, manual layout is preserved.
+- **Page scroll effects**: Klasik, Kubus, Kartu, Lipatan, Zoom, Putar,
+  Pudar + speed slider, 1:1 finger tracking, reduced-motion aware.
+
 ## What's new in v2.1.0
 
 - **iPhone-style floating dock**: the glass pill now hugs the icon row
@@ -26,7 +43,7 @@ universal APK:
   area with a tall empty block.
 - **Google search bar is back**: the base QSB was an empty stub view, so
   no search bar ever rendered. Han Launcher now ships its own glass
-  search pill under the dock (tap = Google search, mic = voice search),
+  search pill by the dock (tap = Google search, mic = voice search),
   toggleable in settings, on by default.
 - **Liquid glass you can actually see**: much more translucent veil +
   brighter specular edge + top highlight on dock, search, folders, and

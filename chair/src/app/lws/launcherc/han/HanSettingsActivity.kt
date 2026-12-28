@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -64,7 +65,7 @@ class HanSettingsActivity : Activity() {
         refreshers.clear()
 
         title("Han Launcher")
-        subtitle("Pengaturan v2.1.0 — mode, kaca cair, ikon, gestur, root")
+        subtitle("Pengaturan v2.2.0 — mode, kaca cair, ikon, gestur, root")
 
         section("Mode layar utama")
         choiceRow("Model launcher", modeLabel(HanPrefs.mode(this))) {
@@ -103,6 +104,12 @@ class HanSettingsActivity : Activity() {
         section("Tampilan")
         switchRow("Efek kaca cair (liquid glass)", "Laci, folder, dock & pencarian tembus cahaya",
             HanPrefs.KEY_GLASS, true)
+        glassPreview()
+        sliderRow("Opasitas kaca", HanPrefs.KEY_GLASS_OPACITY, 50, 100, "%")
+        sliderRow("Intensitas border kaca", HanPrefs.KEY_GLASS_BORDER, 50, 100, "%")
+        sliderRow("Radius sudut kaca", HanPrefs.KEY_GLASS_RADIUS, 30, 40, "dp", 8)
+        switchRow("Border dock ala iOS", "Pill kaca melayang mengelilingi ikon dock",
+            HanPrefs.KEY_DOCK_BORDER, true)
         switchRow("Material You", "Warna aksen mengikuti wallpaper (Android 12+)",
             HanPrefs.KEY_MATERIAL_YOU, true)
         switchRow("Ikon bertema", "Ikon monokrom mengikuti warna sistem",
@@ -119,6 +126,20 @@ class HanSettingsActivity : Activity() {
         // immediately, no restart needed.
         switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",
             "pref_allowRotation", false)
+        choiceRow("Efek gulir halaman", scrollEffectLabel()) {
+            val labels = arrayOf("Klasik", "Kubus", "Kartu", "Lipatan", "Zoom", "Putar", "Pudar")
+            val values = arrayOf("klasik", "kubus", "kartu", "lipatan", "zoom", "putar", "pudar")
+            AlertDialog.Builder(this)
+                .setTitle("Efek gulir halaman")
+                .setItems(labels) { _, which ->
+                    HanPrefs.prefs(this).edit()
+                        .putString(HanPrefs.KEY_SCROLL_EFFECT, values[which]).apply()
+                    toast("Efek gulir: ${labels[which]}")
+                    buildUi()
+                }
+                .show()
+        }
+        sliderRow("Kecepatan gulir", HanPrefs.KEY_SCROLL_SPEED, 50, 100, "%")
 
         section("Ikon")
         choiceRow("Paket ikon (icon pack)", iconPackLabel()) { pickIconPack() }
@@ -244,9 +265,10 @@ class HanSettingsActivity : Activity() {
         prefs.edit().putString(HanPrefs.KEY_MODE, mode).apply()
         when (mode) {
             HanPrefs.MODE_STANDARD -> {
-                // New installs land on the home screen, ColorOS-standard style.
-                prefs.edit().putBoolean("pref_add_icon_to_home", true).apply()
-                toast("Mode Standar: geser ke atas tidak membuka laci")
+                // Reconcile task places all apps (marked); disable the
+                // unmarked SessionCommitReceiver path while in Standar.
+                prefs.edit().putBoolean("pref_add_icon_to_home", false).apply()
+                toast("Mode Standar: semua aplikasi dipindah ke layar utama")
             }
             HanPrefs.MODE_SIMPLE -> {
                 val current = InvariantDeviceProfile.getCurrentGridName(this)
@@ -266,6 +288,16 @@ class HanSettingsActivity : Activity() {
                 }
                 toast("Mode Laci aplikasi aktif")
             }
+        }
+        if (mode != HanPrefs.MODE_STANDARD) {
+            prefs.edit().putBoolean("pref_add_icon_to_home", true).apply()
+        }
+        // Populate (Standar) or remove auto-added only (other modes).
+        try {
+            com.android.launcher3.LauncherAppState.getInstance(this).model
+                .enqueueModelUpdateTask(HanStandardModeTask())
+        } catch (e: Exception) {
+            // Launcher.onResume reconcile will retry.
         }
         buildUi()
     }
@@ -574,6 +606,8 @@ class HanSettingsActivity : Activity() {
     }
 
     private fun restoreFrom(uri: Uri): Boolean {
+        // Avoid stale auto-added ids pointing at restored items.
+        HanPrefs.setAutoItemIds(this, emptySet())
         return try {
             var restored = 0
             contentResolver.openInputStream(uri)?.use { input ->
@@ -645,6 +679,73 @@ class HanSettingsActivity : Activity() {
             setTextColor(HanGlass.accentColor(this@HanSettingsActivity))
             setPadding(0, dp(22), 0, dp(6))
         })
+    }
+
+
+    private var glassPreviewView: TextView? = null
+
+    private fun glassPreview() {
+        val preview = TextView(this).apply {
+            text = "Pratinjau kaca cair"
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(fg())
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = HanGlass.background(this@HanSettingsActivity, 30f, 1f)
+        }
+        val lp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(8); lp.bottomMargin = dp(4)
+        preview.layoutParams = lp
+        root.addView(preview)
+        glassPreviewView = preview
+    }
+
+    private fun refreshGlassPreview() {
+        glassPreviewView?.background = HanGlass.background(this, 30f, 1f)
+    }
+
+    private fun scrollEffectLabel(): String = when (HanPrefs.scrollEffect(this)) {
+        "kubus" -> "Kubus"
+        "kartu" -> "Kartu"
+        "lipatan" -> "Lipatan"
+        "zoom" -> "Zoom"
+        "putar" -> "Putar"
+        "pudar" -> "Pudar"
+        else -> "Klasik"
+    }
+
+    private fun sliderRow(
+        label: String,
+        key: String,
+        default: Int,
+        max: Int,
+        unit: String,
+        min: Int = 0,
+    ) {
+        val value = HanPrefs.prefs(this).getInt(key, default).coerceIn(min, max)
+        val titleView = TextView(this).apply {
+            text = "$label: $value$unit"
+            textSize = 16f
+            setTextColor(fg())
+            setPadding(0, dp(10), 0, 0)
+        }
+        root.addView(titleView)
+        val seek = SeekBar(this).apply {
+            this.max = max - min
+            progress = value - min
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    val v = progress + min
+                    titleView.text = "$label: $v$unit"
+                    HanPrefs.prefs(this@HanSettingsActivity).edit().putInt(key, v).apply()
+                    refreshGlassPreview()
+                }
+                override fun onStartTrackingTouch(bar: SeekBar?) {}
+                override fun onStopTrackingTouch(bar: SeekBar?) {}
+            })
+        }
+        root.addView(seek)
     }
 
     private fun switchRow(

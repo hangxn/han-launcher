@@ -42,6 +42,7 @@ class HanInfoView @JvmOverloads constructor(
     }
 
     fun refresh() {
+        background = HanGlass.background(context, 22f, 1f)
         visibility = if (HanPrefs.infoWidgetEnabled(context)) VISIBLE else GONE
         if (visibility != VISIBLE) return
         val parts = ArrayList<String>()

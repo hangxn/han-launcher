@@ -67,6 +67,40 @@ object HanPrefs {
         prefs(context).getBoolean(KEY_INFO_WIDGET, false)
 
 
+    /** iOS-style floating dock pill border. Default ON. */
+    fun dockBorderEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DOCK_BORDER, true)
+
+    /** Liquid-glass opacity slider 0..100, 50 = v2.1 look. */
+    fun glassOpacity(context: Context): Int =
+        prefs(context).getInt(KEY_GLASS_OPACITY, 50).coerceIn(0, 100)
+
+    /** Liquid-glass border/highlight intensity 0..100, 50 = v2.1 look. */
+    fun glassBorder(context: Context): Int =
+        prefs(context).getInt(KEY_GLASS_BORDER, 50).coerceIn(0, 100)
+
+    /** Liquid-glass corner radius in dp, 30 = v2.1 dock look. */
+    fun glassRadiusDp(context: Context): Int =
+        prefs(context).getInt(KEY_GLASS_RADIUS, 30).coerceIn(8, 40)
+
+    /** Workspace page scroll effect id, see HanScrollEffect. */
+    fun scrollEffect(context: Context): String =
+        prefs(context).getString(KEY_SCROLL_EFFECT, "klasik") ?: "klasik"
+
+    /** Scroll/settle speed slider 0..100, 50 = default. */
+    fun scrollSpeed(context: Context): Int =
+        prefs(context).getInt(KEY_SCROLL_SPEED, 50).coerceIn(0, 100)
+
+    /** Ids of items auto-added by Mode Standar (see HanStandardModeTask). */
+    fun autoItemIds(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_AUTO_ITEM_IDS, emptySet()) ?: emptySet()
+
+    fun setAutoItemIds(context: Context, ids: Set<String>) {
+        // commit(), not apply(): marking must survive a crash right after
+        // the items were added, or they would become unmarked manual items.
+        prefs(context).edit().putStringSet(KEY_AUTO_ITEM_IDS, HashSet(ids)).commit()
+    }
+
     fun iconPack(context: Context): String =
         prefs(context).getString(KEY_ICON_PACK, "") ?: ""
 

@@ -86,6 +86,10 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        // Han Launcher v2.2: drawer search pill follows the user's
+        // liquid-glass sliders (re-read on every attach).
+        setBackground(app.lws.launcherc.han.HanGlass.INSTANCE
+                .background(getContext(), 26f, 1f));
         mAppsView.getAppsStore().addUpdateListener(this);
     }
 

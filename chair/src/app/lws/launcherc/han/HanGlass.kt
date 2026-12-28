@@ -73,9 +73,16 @@ object HanGlass {
         val glass = HanPrefs.glassEnabled(context) && !bw
         val accent = accentColor(context)
 
+        // v2.2: user-adjustable glass (settings sliders). Defaults
+        // (opacity 50, border 50, radius 30dp) reproduce the v2.1 look.
+        val opacityFactor = HanPrefs.glassOpacity(context) / 50f
+        val borderFactor = HanPrefs.glassBorder(context) / 50f
+        val radiusScale = HanPrefs.glassRadiusDp(context) / 30f
+        val effRadiusDp = (radiusDp * radiusScale).coerceIn(4f, 48f)
+
         val base = GradientDrawable()
         base.shape = GradientDrawable.RECTANGLE
-        base.cornerRadius = radiusDp * density
+        base.cornerRadius = effRadiusDp * density
         if (!glass) {
             val solid = when {
                 bw && dark -> Color.BLACK
@@ -85,8 +92,9 @@ object HanGlass {
             }
             base.setColor(solid)
             base.setStroke(
-                (1f * density).toInt().coerceAtLeast(1),
-                if (dark) Color.argb(70, 255, 255, 255) else Color.argb(50, 0, 0, 0),
+                (density * (0.5f + borderFactor * 0.5f)).toInt().coerceAtLeast(1),
+                if (dark) Color.argb((70 * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255)
+                else Color.argb((50 * borderFactor).toInt().coerceIn(0, 255), 0, 0, 0),
             )
             return base
         }
@@ -97,8 +105,8 @@ object HanGlass {
         if (HanPrefs.materialYouEnabled(context)) {
             veil = blend(veil, accent, if (dark) 46 else 30)
         }
-        val topAlpha = ((if (dark) 66 else 150) * strength).toInt().coerceIn(0, 255)
-        val bottomAlpha = ((if (dark) 30 else 105) * strength).toInt().coerceIn(0, 255)
+        val topAlpha = ((if (dark) 66 else 150) * strength * opacityFactor).toInt().coerceIn(0, 255)
+        val bottomAlpha = ((if (dark) 30 else 105) * strength * opacityFactor).toInt().coerceIn(0, 255)
         base.colors = intArrayOf(
             Color.argb(topAlpha, Color.red(veil), Color.green(veil), Color.blue(veil)),
             Color.argb(bottomAlpha, Color.red(veil), Color.green(veil), Color.blue(veil)),
@@ -106,16 +114,17 @@ object HanGlass {
         base.orientation = GradientDrawable.Orientation.TOP_BOTTOM
         // Specular edge: brighter than v2 so the pill outline reads as glass.
         base.setStroke(
-            (1f * density).toInt().coerceAtLeast(1),
-            if (dark) Color.argb(150, 255, 255, 255) else Color.argb(190, 255, 255, 255),
+            (density * (0.5f + borderFactor * 0.5f)).toInt().coerceAtLeast(1),
+            if (dark) Color.argb((150 * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255)
+            else Color.argb((190 * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255),
         )
 
         // Top highlight streak, inset from the edges.
         val highlight = GradientDrawable()
         highlight.shape = GradientDrawable.RECTANGLE
-        highlight.cornerRadius = (radiusDp * 0.7f) * density
+        highlight.cornerRadius = (effRadiusDp * 0.7f) * density
         highlight.colors = intArrayOf(
-            Color.argb(if (dark) 52 else 90, 255, 255, 255),
+            Color.argb(((if (dark) 52 else 90) * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255),
             Color.argb(0, 255, 255, 255),
         )
         highlight.orientation = GradientDrawable.Orientation.TOP_BOTTOM
@@ -123,8 +132,44 @@ object HanGlass {
         val layers = LayerDrawable(arrayOf(base, highlight))
         val sideInset = (14f * density).toInt()
         layers.setLayerInset(1, sideInset, (1.5f * density).toInt(), sideInset,
-            (radiusDp * 0.9f * density).toInt())
+            (effRadiusDp * 0.9f * density).toInt())
         return layers
+    }
+
+    /**
+     * Apply the user's glass settings to an existing GradientDrawable
+     * (folder background must stay a GradientDrawable for Folder.java).
+     * Rebuilds colors/stroke/radius from the same recipe as [background].
+     */
+    fun applyToGradient(context: Context, drawable: GradientDrawable, radiusDp: Float) {
+        try {
+            val fresh = background(context, radiusDp, 1f)
+            val baseLayer = if (fresh is LayerDrawable) {
+                fresh.getDrawable(0) as? GradientDrawable
+            } else {
+                fresh as? GradientDrawable
+            } ?: return
+            drawable.mutate()
+            drawable.shape = GradientDrawable.RECTANGLE
+            drawable.cornerRadius = baseLayer.cornerRadius
+            val colors = baseLayer.colors
+            if (colors != null) {
+                drawable.colors = colors
+                drawable.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+            } else {
+                drawable.setColor(baseLayer.color?.defaultColor ?: Color.TRANSPARENT)
+            }
+            val density = context.resources.displayMetrics.density
+            val borderFactor = HanPrefs.glassBorder(context) / 50f
+            val dark = isDark(context)
+            drawable.setStroke(
+                (density * (0.5f + borderFactor * 0.5f)).toInt().coerceAtLeast(1),
+                if (dark) Color.argb((150 * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255)
+                else Color.argb((190 * borderFactor).toInt().coerceIn(0, 255), 255, 255, 255),
+            )
+        } catch (e: Exception) {
+            // Decorative; keep the XML drawable on any failure.
+        }
     }
 
     /**

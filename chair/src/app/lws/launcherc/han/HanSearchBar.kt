@@ -79,6 +79,16 @@ class HanSearchBar @JvmOverloads constructor(
         addView(mic)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        refreshGlass()
+    }
+
+    /** Re-read glass sliders after returning from Han settings. */
+    fun refreshGlass() {
+        background = HanGlass.background(context, 26f, 1f)
+    }
+
     private fun tryStart(intent: Intent): Boolean = try {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)

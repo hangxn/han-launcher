@@ -1705,6 +1705,11 @@ public abstract class PagedView<T extends View & PageIndicator> extends ViewGrou
         return snapToPage(whichPage, delta, duration, false);
     }
 
+    /** Han Launcher: settle-duration scale hook (1 = stock). */
+    protected float getSnapDurationScale() {
+        return 1f;
+    }
+
     protected boolean snapToPage(int whichPage, int delta, int duration, boolean immediate) {
         if (mFirstLayout) {
             setCurrentPage(whichPage);
@@ -1725,6 +1730,10 @@ public abstract class PagedView<T extends View & PageIndicator> extends ViewGrou
             duration = 0;
         } else if (duration == 0) {
             duration = Math.abs(delta);
+        }
+        float snapScale = getSnapDurationScale();
+        if (duration != 0 && snapScale != 1f) {
+            duration = Math.max(0, Math.min(1000, Math.round(duration * snapScale)));
         }
 
         if (duration != 0) {

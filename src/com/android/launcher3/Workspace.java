@@ -1385,13 +1385,69 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
     }
 
+    // Han Launcher v2.2: cached scroll-effect prefs (refreshed at most
+    // every 500ms, never a prefs read per frame) + reduced-motion gate.
+    private String mHanScrollEffect = "klasik";
+    private int mHanScrollSpeed = 50;
+    private long mHanScrollPrefsAt = 0;
+    private boolean mHanEffectActive = false;
+
+    private void refreshHanScrollPrefs() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - mHanScrollPrefsAt < 500) return;
+        mHanScrollPrefsAt = now;
+        try {
+            mHanScrollEffect = app.lws.launcherc.han.HanPrefs.INSTANCE
+                    .scrollEffect(getContext());
+            mHanScrollSpeed = app.lws.launcherc.han.HanPrefs.INSTANCE
+                    .scrollSpeed(getContext());
+        } catch (Exception e) {
+            mHanScrollEffect = "klasik";
+            mHanScrollSpeed = 50;
+        }
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            mHanScrollEffect = "klasik";
+        }
+    }
+
+    @Override
+    protected float getSnapDurationScale() {
+        refreshHanScrollPrefs();
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return 0f;
+        // Slider 0..100 -> speed multiplier 0.6x..1.8x (50 = 1.2x/1.2=stock-ish
+        // baseline adjusted so 50 is exactly 1.0 duration scale).
+        float multiplier = 0.6f + (mHanScrollSpeed / 100f) * 1.2f;
+        return 1.2f / multiplier;
+    }
+
+    private void resetHanPageTransforms() {
+        if (!mHanEffectActive) return;
+        mHanEffectActive = false;
+        for (int i = 0; i < getChildCount(); i++) {
+            CellLayout child = (CellLayout) getChildAt(i);
+            if (child != null) {
+                app.lws.launcherc.han.HanScrollEffect.INSTANCE.reset(child);
+            }
+        }
+    }
+
     private void updatePageScrollValues() {
+        refreshHanScrollPrefs();
+        boolean gated = workspaceInModalState() || mIsSwitchingState
+                || mDragController.isDragging();
+        boolean effectOn = !gated && !"klasik".equals(mHanScrollEffect);
+        if (!effectOn) resetHanPageTransforms();
         int screenCenter = getScrollX() + getMeasuredWidth() / 2;
         for (int i = 0; i < getChildCount(); i++) {
             CellLayout child = (CellLayout) getChildAt(i);
             if (child != null) {
                 float scrollProgress = getScrollProgress(screenCenter, child, i);
                 child.setScrollProgress(scrollProgress);
+                if (effectOn) {
+                    mHanEffectActive = true;
+                    app.lws.launcherc.han.HanScrollEffect.INSTANCE
+                            .apply(getContext(), child, scrollProgress, mHanScrollEffect);
+                }
             }
         }
     }
