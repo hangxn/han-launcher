@@ -80,7 +80,7 @@ class HanStandardModeTask : BaseModelUpdateTask() {
                         ItemInfoWithIcon.FLAG_INSTALL_SESSION_ACTIVE) == 0
             }.sortedWith(AppInfoComparator(ctx))
 
-            val xy = IntArray(2)
+            val xy = kotlin.IntArray(2)
             val writer = modelWriter
             for (a in candidates) {
                 var screenId: Int? = null
