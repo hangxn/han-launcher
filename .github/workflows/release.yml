@@ -30,12 +30,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.3.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.3.0" --notes "Han Launcher v2.3.0
+          gh release create v2.4.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.4.0" --notes "Han Launcher v2.4.0
 
-          - Liquid glass asli (library QWEA0, MIT): refraksi + dispersi di dock, Google Search, info pill, menu tekan lama
-          - Slider kaca: transparansi, border, radius, refraksi + sorotan sensor opsional
-          - Pengaturan baru model kartu kategori: Ikon, Layar Utama, Dock & Kaca, Laci Aplikasi, Gerakan & Animasi, Lainnya
-          - Menu tekan lama home baru: pratinjau wallpaper, Wallpaper & gaya, Pengaturan Han, Efek Atmosfer, Widget, Edit Layar Utama, Daftar Aplikasi
-          - Efek Atmosfer: Redup, Vignette, Cahaya, Kabut + intensitas
+          - Grid layar utama ala iOS: 4x6 (dock 4 ikon) + 4x5 + 5x6, pemilih grid kaca dengan pratinjau mini
+          - Tiap grid punya layout sendiri, ganti grid tidak menghapus layout lama
+          - Kategori otomatis laci aplikasi: Semua, Sosial, Game, Produktivitas, Lainnya
+          - Grid laci terpisah (3-6 kolom)
+          - Slider radius sudut ikon dan transparansi widget
 
           Universal APK Android 9+. Update aman, layout tersimpan."
