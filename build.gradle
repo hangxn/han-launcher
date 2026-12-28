@@ -70,9 +70,9 @@ final def buildCommit = providers.exec {
 android {
     namespace "com.android.launcher3"
     defaultConfig {
-        versionCode 4
+        versionCode 5
         //语义化版本:https://semver.org/lang/zh-CN/
-        versionName "2.2.0"
+        versionName "2.3.0"
         buildConfigField "boolean", "QSB_ON_FIRST_SCREEN", "false"
         buildConfigField "boolean", "IS_STUDIO_BUILD", "true"
         buildConfigField "boolean", "QSB_ON_HOTSEAT", "true"
@@ -191,6 +191,8 @@ dependencies {
     implementation libs.androidx.preference
     implementation project(':iconloaderlib')
     implementation("com.github.ChickenHook:RestrictionBypass:2.2")
+    // QWEA0 Liquid Glass (MIT, see NOTICE): real SDF refraction glass
+    implementation("com.github.QWEA0:liquidglass:v2.0.11")
     implementation("com.github.liu-wanshun:launcherlib-plugincore:13-SNAPSHOT")
     implementation fileTree(dir: "prebuilt", include: 'SystemUI-statsd.jar')
 

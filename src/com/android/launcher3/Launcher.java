@@ -1283,6 +1283,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         if (hanInfo instanceof app.lws.launcherc.han.HanInfoView) {
             ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
         }
+        app.lws.launcherc.han.HanHomeMenu.INSTANCE.refreshAmbient(this);
         // Han Launcher v2.2: Mode Standar reconcile (idempotent; covers
         // installs while the launcher was dead / model not yet loaded).
         try {
@@ -3246,8 +3247,15 @@ public class Launcher extends StatefulActivity<LauncherState>
      * Shows the default options popup
      */
     public void showDefaultOptions(float x, float y) {
-        OptionsPopupView.show(this, getPopupTarget(x, y), OptionsPopupView.getOptions(this),
-                false);
+        // Han Launcher v2.3: own glass long-press sheet (wallpaper
+        // thumbnails, Wallpaper & gaya, Pengaturan Han, Efek Atmosfer,
+        // Widget, Edit Layar Utama, Daftar Aplikasi).
+        try {
+            app.lws.launcherc.han.HanHomeMenu.INSTANCE.show(this);
+        } catch (Throwable t) {
+            OptionsPopupView.show(this, getPopupTarget(x, y),
+                    OptionsPopupView.getOptions(this), false);
+        }
     }
 
     /**

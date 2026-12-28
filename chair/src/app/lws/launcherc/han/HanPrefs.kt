@@ -32,6 +32,10 @@ object HanPrefs {
     const val KEY_SCROLL_EFFECT = "han_scroll_effect"
     const val KEY_SCROLL_SPEED = "han_scroll_speed"
     const val KEY_AUTO_ITEM_IDS = "han_auto_item_ids"
+    const val KEY_GLASS_REFRACTION = "han_glass_refraction"
+    const val KEY_GLASS_SENSOR = "han_glass_sensor"
+    const val KEY_ATMOSPHERE = "han_atmosphere"
+    const val KEY_ATMOSPHERE_INTENSITY = "han_atmosphere_intensity"
 
     const val MODE_STANDARD = "standard"
     const val MODE_DRAWER = "drawer"
@@ -107,6 +111,21 @@ object HanPrefs {
         // the items were added, or they would become unmarked manual items.
         prefs(context).edit().putStringSet(KEY_AUTO_ITEM_IDS, HashSet(ids)).commit()
     }
+
+    /** Real liquid-glass refraction strength 0..100, 50 = default. */
+    fun glassRefraction(context: Context): Int =
+        prefs(context).getInt(KEY_GLASS_REFRACTION, 50).coerceIn(0, 100)
+
+    /** Sensor-driven specular highlight. Default off (battery). */
+    fun glassSensorEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_GLASS_SENSOR, false)
+
+    /** Atmosphere overlay preset id: mati/redup/vignette/cahaya/kabut. */
+    fun atmosphere(context: Context): String =
+        prefs(context).getString(KEY_ATMOSPHERE, "mati") ?: "mati"
+
+    fun atmosphereIntensity(context: Context): Int =
+        prefs(context).getInt(KEY_ATMOSPHERE_INTENSITY, 50).coerceIn(0, 100)
 
     fun iconPack(context: Context): String =
         prefs(context).getString(KEY_ICON_PACK, "") ?: ""

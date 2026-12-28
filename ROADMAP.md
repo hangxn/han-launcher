@@ -11,6 +11,11 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.3.0
+- Real liquid glass (QWEA0/Liquid-Glass-Android, MIT) on dock/search/info/menu/preview
+- Settings category-card hub; long-press glass sheet with wallpaper thumbnails
+- Efek Atmosfer ambient overlay presets + intensity
+
 ## Shipped in v2.2.0
 - Dock/search geometry root-cause fix (qsb_widget_height was 0dp)
 - Adjustable liquid glass sliders + live preview; iOS dock border toggle

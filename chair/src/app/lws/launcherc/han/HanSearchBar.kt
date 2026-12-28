@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import com.example.liquidglass.LiquidGlassView
 
 /**
  * Han Launcher Google search bar (QSB), restored in v2.1.
@@ -30,7 +31,7 @@ class HanSearchBar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = 0,
-) : FrameLayout(context, attrs, defStyle) {
+) : LiquidGlassView(context, attrs, defStyle) {
 
     init {
         val density = resources.displayMetrics.density
@@ -39,7 +40,9 @@ class HanSearchBar @JvmOverloads constructor(
         val fg = if (dark) Color.WHITE else Color.rgb(32, 33, 36)
         val sub = if (dark) Color.argb(200, 255, 255, 255) else Color.rgb(95, 99, 104)
 
-        background = HanGlass.background(context, 26f, 1f)
+        if (!HanLiquidGlass.configure(this, 26f)) {
+            background = HanGlass.background(context, 26f, 1f)
+        }
         isClickable = true
         isFocusable = true
         contentDescription = "Telusuri Google"
@@ -86,7 +89,11 @@ class HanSearchBar @JvmOverloads constructor(
 
     /** Re-read glass sliders after returning from Han settings. */
     fun refreshGlass() {
-        background = HanGlass.background(context, 26f, 1f)
+        if (HanLiquidGlass.configure(this, 26f)) {
+            background = null
+        } else {
+            background = HanGlass.background(context, 26f, 1f)
+        }
     }
 
     private fun tryStart(intent: Intent): Boolean = try {

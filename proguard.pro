@@ -103,3 +103,8 @@
 -dontwarn com.android.internal.policy.ScreenDecorationsUtils
 -dontwarn com.android.internal.view.RotationPolicy
 -dontwarn javax.annotation.Nullable
+# QWEA0 Liquid Glass: keep JNI/native entry points in release builds
+-keep class com.example.liquidglass.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

@@ -45,6 +45,7 @@ public class Hotseat extends CellLayout implements Insettable {
     private final View mQsb;
     private Rect mLastInsets;
     private Drawable mDockBackground;
+    private com.example.liquidglass.LiquidGlassView mDockGlass;
 
     public Hotseat(Context context) {
         this(context, null);
@@ -57,6 +58,17 @@ public class Hotseat extends CellLayout implements Insettable {
     public Hotseat(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
 
+        // Han Launcher v2.3: real liquid-glass dock pill as a background
+        // sibling (index 0, non-touchable). Icons are NOT wrapped: CellLayout
+        // drag/drop assumes the icon container is a direct child.
+        try {
+            mDockGlass = new com.example.liquidglass.LiquidGlassView(context);
+            mDockGlass.setClickable(false);
+            mDockGlass.setFocusable(false);
+            addView(mDockGlass, 0);
+        } catch (Throwable t) {
+            mDockGlass = null; // drawable fallback in dispatchDraw
+        }
         mQsb = LayoutInflater.from(context).inflate(R.layout.search_container_hotseat, this, false);
         addView(mQsb);
         // Han Launcher v2.1: NO background on the whole hotseat. The hotseat
@@ -82,6 +94,12 @@ public class Hotseat extends CellLayout implements Insettable {
 
     public void resetLayout(boolean hasVerticalHotseat) {
         removeAllViewsInLayout();
+        if (mDockGlass != null && mDockGlass.getParent() == null) {
+            addView(mDockGlass, 0);
+        }
+        if (mQsb.getParent() == null) {
+            addView(mQsb);
+        }
         mHasVerticalHotseat = hasVerticalHotseat;
         DeviceProfile dp = mActivity.getDeviceProfile();
         resetCellSize(dp);
@@ -147,6 +165,17 @@ public class Hotseat extends CellLayout implements Insettable {
     /** Re-apply dock/search-bar state after returning from Han settings. */
     public void refreshHanDock() {
         mDockBackground = null;
+        if (mDockGlass != null) {
+            boolean useGlass = app.lws.launcherc.han.HanLiquidGlass.INSTANCE
+                    .configure(mDockGlass, 30f);
+            mDockGlass.setVisibility(useGlass
+                    && app.lws.launcherc.han.HanPrefs.INSTANCE
+                            .dockBorderEnabled(getContext())
+                    ? View.VISIBLE : View.GONE);
+            if (useGlass) {
+                mDockGlass.setBackground(null);
+            }
+        }
         if (mQsb instanceof app.lws.launcherc.han.HanSearchBar) {
             ((app.lws.launcherc.han.HanSearchBar) mQsb).refreshGlass();
         }
@@ -167,6 +196,8 @@ public class Hotseat extends CellLayout implements Insettable {
         DeviceProfile dp = mActivity != null ? mActivity.getDeviceProfile() : null;
         boolean borderOn = app.lws.launcherc.han.HanPrefs.INSTANCE
                 .dockBorderEnabled(getContext());
+        boolean glassSibling = mDockGlass != null
+                && mDockGlass.getVisibility() == View.VISIBLE;
         if (borderOn && dp != null && getWidth() > 0 && getHeight() > 0) {
             if (mDockBackground == null) {
                 mDockBackground = app.lws.launcherc.han.HanGlass.INSTANCE
@@ -189,8 +220,17 @@ public class Hotseat extends CellLayout implements Insettable {
                         Math.min(getHeight(), icons.getBottom() + pad));
             }
             if (pill.width() > 0 && pill.height() > 0) {
-                mDockBackground.setBounds(pill);
-                mDockBackground.draw(canvas);
+                if (glassSibling) {
+                    if (mDockGlass.getLeft() != pill.left
+                            || mDockGlass.getTop() != pill.top
+                            || mDockGlass.getRight() != pill.right
+                            || mDockGlass.getBottom() != pill.bottom) {
+                        mDockGlass.layout(pill.left, pill.top, pill.right, pill.bottom);
+                    }
+                } else {
+                    mDockBackground.setBounds(pill);
+                    mDockBackground.draw(canvas);
+                }
             }
         }
         super.dispatchDraw(canvas);
@@ -249,6 +289,11 @@ public class Hotseat extends CellLayout implements Insettable {
         int searchH = Math.round(52f * getResources().getDisplayMetrics().density);
         mQsb.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(searchH, MeasureSpec.EXACTLY));
+        if (mDockGlass != null) {
+            mDockGlass.measure(
+                    MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.AT_MOST),
+                    MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.AT_MOST));
+        }
     }
 
     @Override

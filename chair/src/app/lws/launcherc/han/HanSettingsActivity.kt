@@ -18,7 +18,9 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.FrameLayout
 import android.widget.Toast
+import com.example.liquidglass.LiquidGlassView
 import com.android.launcher3.InvariantDeviceProfile
 import java.io.File
 import java.util.zip.ZipEntry
@@ -35,6 +37,11 @@ class HanSettingsActivity : Activity() {
 
     private lateinit var root: LinearLayout
     private val refreshers = ArrayList<() -> Unit>()
+    private var category: String? = null
+    private var activeCat: String = "hub"
+
+    private fun cat(c: String) { activeCat = c }
+    private fun showCat(): Boolean = category != null && category == activeCat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +53,7 @@ class HanSettingsActivity : Activity() {
         scroll.addView(root)
         scroll.setBackgroundColor(if (HanGlass.isDark(this)) Color.BLACK else Color.WHITE)
         setContentView(scroll)
+        category = intent?.getStringExtra(EXTRA_CATEGORY)
         buildUi()
     }
 
@@ -59,14 +67,86 @@ class HanSettingsActivity : Activity() {
     private fun sub(): Int = if (HanGlass.isDark(this)) Color.rgb(170, 170, 170)
         else Color.rgb(90, 90, 90)
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (category != null) {
+            category = null
+            buildUi()
+        } else {
+            @Suppress("DEPRECATION") super.onBackPressed()
+        }
+    }
+
+    private fun categoryCard(icon: String, name: String, sub: String, catId: String) {
+        val dark = HanGlass.isDark(this)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = HanGlass.background(this@HanSettingsActivity, 28f, 1f)
+            isClickable = true
+            setOnClickListener { category = catId; buildUi() }
+        }
+        val chip = TextView(this).apply {
+            text = icon; textSize = 22f; gravity = Gravity.CENTER
+            setTextColor(if (dark) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(if (dark) android.graphics.Color.WHITE else android.graphics.Color.BLACK)
+            }
+        }
+        card.addView(chip, LinearLayout.LayoutParams(dp(54), dp(54)))
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), 0, 0, 0)
+        }
+        texts.addView(TextView(this).apply {
+            text = name; textSize = 20f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(fg())
+        })
+        texts.addView(TextView(this).apply {
+            text = sub; textSize = 13f; setTextColor(sub())
+        })
+        card.addView(texts, LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(TextView(this).apply {
+            text = "›"; textSize = 26f; setTextColor(sub())
+        })
+        val lp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(12)
+        card.layoutParams = lp
+        root.addView(card)
+    }
+
     private fun buildUi() {
         if (isFinishing || isDestroyed) return
         root.removeAllViews()
         refreshers.clear()
+        activeCat = "hub"
 
-        title("Han Launcher")
-        subtitle("Pengaturan v2.2.0 — mode, kaca cair, ikon, gestur, root")
+        if (category == null) {
+            title("Han Launcher")
+            subtitle("Pengaturan v2.3.0 — pilih kategori")
+            categoryCard("◐", "Ikon", "Paket ikon, ikon bertema, label & grid", "ikon")
+            categoryCard("⌂", "Layar Utama", "Model, preset, info sekilas & pencarian", "layar")
+            categoryCard("◍", "Dock & Kaca", "Liquid glass asli, border dock & atmosfer", "dock")
+            categoryCard("▦", "Laci Aplikasi", "Sembunyikan aplikasi dari laci", "laci")
+            categoryCard("✦", "Gerakan & Animasi", "Gestur dan efek gulir halaman", "gerakan")
+            categoryCard("⚙", "Lainnya", "Cadangan, hemat daya, root & tentang", "lainnya")
+        } else {
+            val names = mapOf(
+                "ikon" to "Ikon", "layar" to "Layar Utama",
+                "dock" to "Dock & Kaca", "laci" to "Laci Aplikasi",
+                "gerakan" to "Gerakan & Animasi", "lainnya" to "Lainnya")
+            choiceRowAlways("‹ Kembali", "Semua kategori") {
+                category = null; buildUi()
+            }
+            title(names[category] ?: "Pengaturan")
+            subtitle("Han Launcher v2.3.0")
+        }
 
+        cat("layar")
         section("Mode layar utama")
         choiceRow("Model launcher", modeLabel(HanPrefs.mode(this))) {
             val labels = arrayOf(
@@ -87,6 +167,7 @@ class HanSettingsActivity : Activity() {
                 .setItems(presets) { _, which -> applyPreset(presets[which]) }
                 .show()
         }
+        cat("ikon")
         choiceRow("Grid layar utama", currentGridLabel()) {
             val grids = arrayOf("3_by_3", "4_by_4", "5_by_5", "6_by_5")
             val labels = arrayOf("3 × 3", "4 × 4", "5 × 5", "6 × 5")
@@ -101,23 +182,45 @@ class HanSettingsActivity : Activity() {
                 .show()
         }
 
-        section("Tampilan")
+        cat("dock")
+        section("Dock & kaca cair")
         switchRow("Efek kaca cair (liquid glass)", "Laci, folder, dock & pencarian tembus cahaya",
             HanPrefs.KEY_GLASS, true)
         glassPreview()
         sliderRow("Opasitas kaca", HanPrefs.KEY_GLASS_OPACITY, 50, 100, "%")
         sliderRow("Intensitas border kaca", HanPrefs.KEY_GLASS_BORDER, 50, 100, "%")
         sliderRow("Radius sudut kaca", HanPrefs.KEY_GLASS_RADIUS, 30, 40, "dp", 8)
+        sliderRow("Kekuatan refraksi kaca", HanPrefs.KEY_GLASS_REFRACTION, 50, 100, "%")
+        switchRow("Sorotan sensor kaca", "Kilau mengikuti kemiringan HP (sedikit baterai)",
+            HanPrefs.KEY_GLASS_SENSOR, false)
+        choiceRow("Efek Atmosfer", atmosphereLabel()) {
+            val labels = arrayOf("Mati", "Redup", "Vignette", "Cahaya", "Kabut")
+            val values = arrayOf("mati", "redup", "vignette", "cahaya", "kabut")
+            AlertDialog.Builder(this)
+                .setTitle("Efek Atmosfer")
+                .setItems(labels) { _, which ->
+                    HanPrefs.prefs(this).edit()
+                        .putString(HanPrefs.KEY_ATMOSPHERE, values[which]).apply()
+                    toast("Atmosfer: ${labels[which]}")
+                    buildUi()
+                }
+                .show()
+        }
+        sliderRow("Intensitas atmosfer", HanPrefs.KEY_ATMOSPHERE_INTENSITY, 50, 100, "%")
         switchRow("Border dock ala iOS", "Pill kaca melayang mengelilingi ikon dock",
             HanPrefs.KEY_DOCK_BORDER, true)
+        cat("dock")
         switchRow("Material You", "Warna aksen mengikuti wallpaper (Android 12+)",
             HanPrefs.KEY_MATERIAL_YOU, true)
+        cat("ikon")
         switchRow("Ikon bertema", "Ikon monokrom mengikuti warna sistem",
             "themed_icons", false)
         switchRow("Tampilkan label aplikasi", "Nama di bawah ikon",
             HanPrefs.KEY_LABELS, true) { toast("Label berubah setelah launcher dimuat ulang") }
+        cat("lainnya")
         switchRow("Mode hemat hitam-putih", "Material monokrom, blur mati, lebih ringan",
             HanPrefs.KEY_BW_SAVER, false)
+        cat("layar")
         switchRow("Bilah pencarian Google", "Pill pencarian di bawah dock, ketuk untuk mencari",
             HanPrefs.KEY_GOOGLE_SEARCH, true)
         switchRow("Info sekilas", "Tanggal, alarm berikutnya & baterai di atas layar utama",
@@ -126,6 +229,7 @@ class HanSettingsActivity : Activity() {
         // immediately, no restart needed.
         switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",
             "pref_allowRotation", false)
+        cat("gerakan")
         choiceRow("Efek gulir halaman", scrollEffectLabel()) {
             val labels = arrayOf("Klasik", "Kubus", "Kartu", "Lipatan", "Zoom", "Putar", "Pudar")
             val values = arrayOf("klasik", "kubus", "kartu", "lipatan", "zoom", "putar", "pudar")
@@ -141,12 +245,15 @@ class HanSettingsActivity : Activity() {
         }
         sliderRow("Kecepatan gulir", HanPrefs.KEY_SCROLL_SPEED, 50, 100, "%")
 
-        section("Ikon")
+        cat("ikon")
+        section("Paket ikon")
         choiceRow("Paket ikon (icon pack)", iconPackLabel()) { pickIconPack() }
+        cat("laci")
         choiceRow("Sembunyikan aplikasi", "${HanPrefs.hiddenApps(this).size} tersembunyi") {
             pickHiddenApps()
         }
 
+        cat("gerakan")
         section("Gestur")
         switchRow("Ketuk dua kali untuk tidur",
             "Butuh layanan aksesibilitas Han atau root",
@@ -173,6 +280,7 @@ class HanSettingsActivity : Activity() {
         switchRow("Geser ke bawah: notifikasi", "Dari area atas layar utama",
             HanPrefs.KEY_SWIPE_DOWN_NOTIF, true)
 
+        cat("lainnya")
         section("Cadangan")
         choiceRow("Cadangkan tata letak & pengaturan", "Simpan ke berkas zip lokal") {
             val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -190,6 +298,7 @@ class HanSettingsActivity : Activity() {
             startActivityForResult(intent, REQ_RESTORE)
         }
 
+        cat("lainnya")
         section("Root (opsional)")
         subtitle(
             "Fitur root mati secara bawaan. Hanya aktifkan jika HP sudah di-root. " +
@@ -244,6 +353,7 @@ class HanSettingsActivity : Activity() {
                 .show()
         }
 
+        cat("lainnya")
         section("Tentang")
         subtitle(
             "Han Launcher berbasis AOSP Launcher3 (Apache-2.0) via port Gradle " +
@@ -449,6 +559,7 @@ class HanSettingsActivity : Activity() {
     // ---- root ----
 
     private fun rootSwitchRow() {
+        if (!showCat()) return
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -663,6 +774,7 @@ class HanSettingsActivity : Activity() {
     }
 
     private fun subtitle(text: String) {
+        if (activeCat != "hub" && !showCat()) return
         root.addView(TextView(this).apply {
             this.text = text
             textSize = 13f
@@ -672,6 +784,7 @@ class HanSettingsActivity : Activity() {
     }
 
     private fun section(text: String) {
+        if (!showCat()) return
         root.addView(TextView(this).apply {
             this.text = text.uppercase()
             textSize = 12f
@@ -685,8 +798,30 @@ class HanSettingsActivity : Activity() {
     private var glassPreviewView: TextView? = null
 
     private fun glassPreview() {
+        if (!showCat()) return
+        // Real liquid-glass preview (QWEA0) with label inside.
+        val glass = LiquidGlassView(this)
+        val label = TextView(this).apply {
+            text = "Pratinjau kaca cair asli"
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(fg())
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        glass.addView(label, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (!HanLiquidGlass.configure(glass, 30f)) {
+            glass.background = HanGlass.background(this, 30f, 1f)
+        }
+        val glp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        glp.topMargin = dp(8); glp.bottomMargin = dp(4)
+        glass.layoutParams = glp
+        root.addView(glass)
+        glassPreviewView = label
         val preview = TextView(this).apply {
-            text = "Pratinjau kaca cair"
+            text = ""
+            visibility = android.view.View.GONE
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(fg())
@@ -703,6 +838,11 @@ class HanSettingsActivity : Activity() {
 
     private fun refreshGlassPreview() {
         glassPreviewView?.background = HanGlass.background(this, 30f, 1f)
+    }
+
+    private fun atmosphereLabel(): String = when (HanPrefs.atmosphere(this)) {
+        "redup" -> "Redup"; "vignette" -> "Vignette"
+        "cahaya" -> "Cahaya"; "kabut" -> "Kabut"; else -> "Mati"
     }
 
     private fun scrollEffectLabel(): String = when (HanPrefs.scrollEffect(this)) {
@@ -723,6 +863,7 @@ class HanSettingsActivity : Activity() {
         unit: String,
         min: Int = 0,
     ) {
+        if (!showCat()) return
         val value = HanPrefs.prefs(this).getInt(key, default).coerceIn(min, max)
         val titleView = TextView(this).apply {
             text = "$label: $value$unit"
@@ -755,6 +896,7 @@ class HanSettingsActivity : Activity() {
         default: Boolean,
         onChanged: ((Boolean) -> Unit)? = null,
     ) {
+        if (!showCat()) return
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -799,6 +941,16 @@ class HanSettingsActivity : Activity() {
         enabled: Boolean = true,
         onClick: () -> Unit,
     ) {
+        if (!showCat()) return
+        choiceRowAlways(label, value, enabled, onClick)
+    }
+
+    private fun choiceRowAlways(
+        label: String,
+        value: String,
+        enabled: Boolean = true,
+        onClick: () -> Unit,
+    ) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(10), 0, dp(10))
@@ -832,6 +984,7 @@ class HanSettingsActivity : Activity() {
     }
 
     companion object {
+        const val EXTRA_CATEGORY = "han_category"
         private const val REQ_BACKUP = 4101
         private const val REQ_RESTORE = 4102
     }

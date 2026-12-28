@@ -19,6 +19,29 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.3.0
+
+- **Real liquid glass** via [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)
+  (MIT, see NOTICE): SDF refraction + dispersion on API 33+, native
+  backdrop blur below, on the dock pill, Google search pill, info pill,
+  long-press sheet, and settings preview. Existing glass sliders map to
+  tint/blur, dispersion/highlight, and radius, plus a new refraction
+  slider and optional sensor highlight. Honest limit: the library
+  samples views behind it, so workspace icons refract; the system
+  wallpaper (separate window) does not — adaptive tint keeps surfaces
+  glassy over any wallpaper. Glass off / B/W saver falls back to the
+  previous Han glass drawable.
+- **Settings redesign**: category hub with large B/W glass cards
+  (Ikon, Layar Utama, Dock & Kaca, Laci Aplikasi, Gerakan & Animasi,
+  Lainnya); every existing setting remains reachable.
+- **Long-press home menu**: glass sheet with wallpaper thumbnails
+  (current + built-in B/W gradients), Wallpaper & gaya, Pengaturan Han,
+  Efek Atmosfer, Widget, Edit Layar Utama, Daftar Aplikasi.
+- **Efek Atmosfer**: Mati/Redup/Vignette/Cahaya/Kabut ambient overlay
+  over the wallpaper under the icons, with intensity slider.
+- Fixed flavor resource override that could shadow the Google search
+  pill with the AOSP QSB stub.
+
 ## What's new in v2.2.0
 
 - **Dock/search geometry fixed**: the base `qsb_widget_height` was 0dp,

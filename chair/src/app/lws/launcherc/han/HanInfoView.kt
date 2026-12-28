@@ -7,7 +7,10 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.os.BatteryManager
 import android.util.AttributeSet
+import android.view.Gravity
+import android.widget.FrameLayout
 import android.widget.TextView
+import com.example.liquidglass.LiquidGlassView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,16 +26,22 @@ class HanInfoView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = 0,
-) : TextView(context, attrs, defStyle) {
+) : LiquidGlassView(context, attrs, defStyle) {
+
+    private val label = TextView(context)
 
     init {
         val density = resources.displayMetrics.density
         fun dp(v: Float) = (v * density).toInt()
-        background = HanGlass.background(context, 22f, 1f)
-        setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
-        textSize = 14f
-        setTextColor(if (HanGlass.isDark(context)) Color.WHITE else Color.rgb(32, 33, 36))
-        setShadowLayer(4f, 0f, 1f, Color.argb(90, 0, 0, 0))
+        label.textSize = 14f
+        label.setTextColor(if (HanGlass.isDark(context)) Color.WHITE else Color.rgb(32, 33, 36))
+        label.setShadowLayer(4f, 0f, 1f, Color.argb(90, 0, 0, 0))
+        label.gravity = Gravity.CENTER
+        addView(label, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(dp(16f), dp(10f), dp(16f), dp(10f))
+        })
         refresh()
     }
 
@@ -42,7 +51,11 @@ class HanInfoView @JvmOverloads constructor(
     }
 
     fun refresh() {
-        background = HanGlass.background(context, 22f, 1f)
+        if (HanLiquidGlass.configure(this, 22f)) {
+            background = null
+        } else {
+            background = HanGlass.background(context, 22f, 1f)
+        }
         visibility = if (HanPrefs.infoWidgetEnabled(context)) VISIBLE else GONE
         if (visibility != VISIBLE) return
         val parts = ArrayList<String>()
@@ -73,6 +86,6 @@ class HanInfoView @JvmOverloads constructor(
         } catch (e: Exception) {
             // Ignore.
         }
-        text = parts.joinToString("  ·  ")
+        label.text = parts.joinToString("  ·  ")
     }
 }
