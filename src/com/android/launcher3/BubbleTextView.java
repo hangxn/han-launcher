@@ -1023,6 +1023,16 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
         icon.setBounds(0, 0, mIconSize, mIconSize);
 
+        // Han Launcher v2.4: icon corner-radius slider. -1 = system shape
+        // (no wrapper, original behavior); 0..50 = % of icon size.
+        int hanCorner = LauncherPrefs.getPrefs(getContext())
+                .getInt("han_icon_corner", -1);
+        if (hanCorner >= 0
+                && !(icon instanceof app.lws.launcherc.han.HanIconClipDrawable)) {
+            icon = new app.lws.launcherc.han.HanIconClipDrawable(icon, hanCorner);
+            icon.setBounds(0, 0, mIconSize, mIconSize);
+        }
+
         updateIcon(icon);
 
         // If the current icon is a placeholder color, animate its update.

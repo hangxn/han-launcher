@@ -5,13 +5,17 @@ import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -127,7 +131,7 @@ class HanSettingsActivity : Activity() {
 
         if (category == null) {
             title("Han Launcher")
-            subtitle("Pengaturan v2.3.0 — pilih kategori")
+            subtitle("Pengaturan v2.4.0 — pilih kategori")
             categoryCard("◐", "Ikon", "Paket ikon, ikon bertema, label & grid", "ikon")
             categoryCard("⌂", "Layar Utama", "Model, preset, info sekilas & pencarian", "layar")
             categoryCard("◍", "Dock & Kaca", "Liquid glass asli, border dock & atmosfer", "dock")
@@ -143,7 +147,7 @@ class HanSettingsActivity : Activity() {
                 category = null; buildUi()
             }
             title(names[category] ?: "Pengaturan")
-            subtitle("Han Launcher v2.3.0")
+            subtitle("Han Launcher v2.4.0")
         }
 
         cat("layar")
@@ -168,19 +172,11 @@ class HanSettingsActivity : Activity() {
                 .show()
         }
         cat("ikon")
-        choiceRow("Grid layar utama", currentGridLabel()) {
-            val grids = arrayOf("3_by_3", "4_by_4", "5_by_5", "6_by_5")
-            val labels = arrayOf("3 × 3", "4 × 4", "5 × 5", "6 × 5")
-            AlertDialog.Builder(this)
-                .setTitle("Grid layar utama")
-                .setItems(labels) { _, which ->
-                    InvariantDeviceProfile.INSTANCE.get(this)
-                        .setCurrentGrid(this, grids[which])
-                    toast("Grid ${labels[which]} diterapkan")
-                    buildUi()
-                }
-                .show()
-        }
+        choiceRow("Grid layar utama", currentGridLabel()) { showGridPicker() }
+        sliderRow(
+            "Radius sudut ikon (-1 = bentuk sistem)",
+            HanPrefs.KEY_ICON_CORNER, -1, 50, "%", -1,
+        )
 
         cat("dock")
         section("Dock & kaca cair")
@@ -225,6 +221,7 @@ class HanSettingsActivity : Activity() {
             HanPrefs.KEY_GOOGLE_SEARCH, true)
         switchRow("Info sekilas", "Tanggal, alarm berikutnya & baterai di atas layar utama",
             HanPrefs.KEY_INFO_WIDGET, false)
+        sliderRow("Transparansi widget", HanPrefs.KEY_WIDGET_OPACITY, 100, 100, "%", 10)
         // Upstream RotationHelper key: same prefs file, listener fires
         // immediately, no restart needed.
         switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",
@@ -249,6 +246,22 @@ class HanSettingsActivity : Activity() {
         section("Paket ikon")
         choiceRow("Paket ikon (icon pack)", iconPackLabel()) { pickIconPack() }
         cat("laci")
+        switchRow("Kategori otomatis laci",
+            "Chip Semua/Sosial/Game/Produktivitas/Lainnya di bawah laci",
+            HanPrefs.KEY_DRAWER_CATEGORIES, true)
+        choiceRow("Grid laci aplikasi", drawerColumnsLabel()) {
+            val labels = arrayOf("Otomatis (ikut grid utama)", "3 kolom", "4 kolom", "5 kolom", "6 kolom")
+            val values = intArrayOf(0, 3, 4, 5, 6)
+            AlertDialog.Builder(this)
+                .setTitle("Grid laci aplikasi")
+                .setItems(labels) { _, which ->
+                    HanPrefs.prefs(this).edit()
+                        .putInt(HanPrefs.KEY_DRAWER_COLUMNS, values[which]).apply()
+                    toast("Grid laci: ${labels[which]} — berlaku setelah launcher dimulai ulang")
+                    buildUi()
+                }
+                .show()
+        }
         choiceRow("Sembunyikan aplikasi", "${HanPrefs.hiddenApps(this).size} tersembunyi") {
             pickHiddenApps()
         }
@@ -445,9 +458,154 @@ class HanSettingsActivity : Activity() {
         buildUi()
     }
 
-    private fun currentGridLabel(): String =
-        (InvariantDeviceProfile.getCurrentGridName(this) ?: "otomatis")
-            .replace("_by_", " × ")
+    private fun currentGridLabel(): String {
+        val name = InvariantDeviceProfile.getCurrentGridName(this) ?: return "otomatis"
+        val label = name.replace("_by_", " × ")
+        return if (name == "4_by_6") "$label · iOS" else label
+    }
+
+    private fun drawerColumnsLabel(): String {
+        val cols = HanPrefs.drawerColumns(this)
+        return if (cols == 0) "Otomatis" else "$cols kolom"
+    }
+
+    /** Mini dot-grid preview drawn for each grid option. */
+    private inner class GridPreviewView(
+        private val cols: Int,
+        private val rows: Int,
+        private val dock: Int,
+    ) : View(this@HanSettingsActivity) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val dark = HanGlass.isDark(context)
+            paint.color = if (dark) Color.WHITE else Color.BLACK
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val cellW = w / cols
+            val gridH = h * 0.82f
+            val cellH = gridH / rows
+            val r = minOf(cellW, cellH) * 0.30f
+            for (row in 0 until rows) {
+                for (col in 0 until cols) {
+                    val cx = cellW * col + cellW / 2f
+                    val cy = cellH * row + cellH / 2f
+                    canvas.drawRoundRect(
+                        RectF(cx - r, cy - r, cx + r, cy + r),
+                        r * 0.45f, r * 0.45f, paint,
+                    )
+                }
+            }
+            // Dock pill with its icons.
+            paint.alpha = 70
+            canvas.drawRoundRect(
+                RectF(2f, h * 0.86f, w - 2f, h - 2f),
+                h * 0.07f, h * 0.07f, paint,
+            )
+            paint.alpha = 255
+            val dockCellW = w / dock
+            val dr = minOf(dockCellW, h * 0.14f) * 0.32f
+            for (col in 0 until dock) {
+                val cx = dockCellW * col + dockCellW / 2f
+                val cy = h * 0.93f
+                canvas.drawRoundRect(
+                    RectF(cx - dr, cy - dr, cx + dr, cy + dr),
+                    dr * 0.45f, dr * 0.45f, paint,
+                )
+            }
+        }
+    }
+
+    private data class GridOption(
+        val name: String, val cols: Int, val rows: Int, val dock: Int,
+        val label: String, val subtitle: String,
+    )
+
+    private fun showGridPicker() {
+        val options = listOf(
+            GridOption("3_by_3", 3, 3, 3, "3 × 3", "Sederhana, ikon besar"),
+            GridOption("4_by_4", 4, 4, 4, "4 × 4", "Klasik ringkas"),
+            GridOption("4_by_5", 4, 5, 4, "4 × 5", "Klasik lega"),
+            GridOption("4_by_6", 4, 6, 4, "4 × 6 · iOS",
+                "Ala iOS: 6 baris, dock 4 ikon, label tampil"),
+            GridOption("5_by_5", 5, 5, 5, "5 × 5", "Padat seimbang"),
+            GridOption("5_by_6", 5, 6, 5, "5 × 6", "Padat maksimal"),
+            GridOption("6_by_5", 6, 5, 6, "6 × 5", "Lebar, gaya tablet"),
+        )
+        val current = InvariantDeviceProfile.getCurrentGridName(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(16))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Grid layar utama")
+            .setView(ScrollView(this).apply { addView(container) })
+            .setNegativeButton("Batal", null)
+            .create()
+        options.forEach { option ->
+            val selected = option.name == current
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                background = HanGlass.background(
+                    this@HanSettingsActivity, 24f, if (selected) 1.6f else 0.8f,
+                )
+                isClickable = true
+                setOnClickListener {
+                    InvariantDeviceProfile.INSTANCE.get(this@HanSettingsActivity)
+                        .setCurrentGrid(this@HanSettingsActivity, option.name)
+                    if (option.name == "4_by_6") {
+                        // iOS preset: labels on + floating dock border on.
+                        // Reversible any time from their own toggles.
+                        HanPrefs.prefs(this@HanSettingsActivity).edit()
+                            .putBoolean(HanPrefs.KEY_LABELS, true)
+                            .putBoolean(HanPrefs.KEY_DOCK_BORDER, true)
+                            .apply()
+                    }
+                    toast("Grid ${option.label} diterapkan — tata letak tiap grid tersimpan sendiri")
+                    dialog.dismiss()
+                    buildUi()
+                }
+            }
+            row.addView(
+                GridPreviewView(option.cols, option.rows, option.dock),
+                LinearLayout.LayoutParams(dp(54), dp(76)),
+            )
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), 0, 0, 0)
+            }
+            texts.addView(TextView(this).apply {
+                text = option.label
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(fg())
+            })
+            texts.addView(TextView(this).apply {
+                text = option.subtitle
+                textSize = 13f
+                setTextColor(sub())
+            })
+            row.addView(texts, LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (selected) {
+                row.addView(TextView(this).apply {
+                    text = "✓"
+                    textSize = 22f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(fg())
+                })
+            }
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            lp.topMargin = dp(10)
+            container.addView(row, lp)
+        }
+        dialog.show()
+    }
 
     // ---- icon pack & hidden apps ----
 

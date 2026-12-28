@@ -19,6 +19,22 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.4.0
+
+- **iOS-style grid**: new 4×6 home grid (4 columns, 6 rows, 4-icon
+  dock, larger icons, labels on) plus 4×5 and 5×6. The grid picker is
+  now a glass sheet with a visual mini-preview per option and a check
+  on the active grid. Each grid keeps its own layout database, so
+  switching grids never destroys another grid's layout.
+- **Drawer auto-categories**: Semua / Sosial / Game / Produktivitas /
+  Lainnya chips at the bottom of the drawer (toggleable), classified
+  from `ApplicationInfo.category` plus package/label heuristics.
+- **Separate drawer grid**: drawer columns Otomatis/3/4/5/6,
+  independent of the home grid (applies on launcher restart).
+- **Icon corner-radius slider**: system shape, or 0–50% of icon size
+  (square → circle), applied via a clip wrapper on icon drawables.
+- **Widget transparency slider**: 10–100% opacity for home widgets.
+
 ## What's new in v2.3.0
 
 - **Real liquid glass** via [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)

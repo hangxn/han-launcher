@@ -11,6 +11,15 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.4.0
+- iOS-style 4×6 grid (+4×5, 5×6) with visual glass grid picker; per-grid layout DBs
+- Drawer auto-category chips (Semua/Sosial/Game/Produktivitas/Lainnya, toggle)
+- Separate drawer grid columns (Otomatis/3/4/5/6)
+- Icon corner-radius slider (system shape or 0–50%)
+- Widget transparency slider (10–100%)
+- Enlarged folders deferred: folder preview/open geometry interacts with
+  grid spans and drag; needs its own focused batch + phone verification
+
 ## Shipped in v2.3.0
 - Real liquid glass (QWEA0/Liquid-Glass-Android, MIT) on dock/search/info/menu/preview
 - Settings category-card hub; long-press glass sheet with wallpaper thumbnails
@@ -58,13 +67,13 @@ discussion).
 |---|---------|--------|
 | 1 | Multi-mode layout (grid/text-list/tile hub/landscape) | ✅ landscape toggle v2.1; 🗓 v3 text-list/tile |
 | 2 | Adaptive color / Material You | ✅ v2 |
-| 3 | Free grid customization home+drawer separately | ✅ v2 grid picker (home); 🗓 v2.1 separate drawer grid |
-| 4 | Icon pack + shape editor per-app | ✅ v2 icon pack; 🗓 v2.1 icon corner/shape slider, per-app later |
+| 3 | Free grid customization home+drawer separately | ✅ v2 home grid, v2.4 separate drawer grid + iOS 4×6 |
+| 4 | Icon pack + shape editor per-app | ✅ v2 icon pack, v2.4 corner-radius slider; per-app later |
 | 5 | Dynamic wallpaper / parallax / time-based | 🗓 v3 (parallax first) |
 | 6 | Scrollable multi-page dock | 🗓 v3 |
 | 7 | Transition effects (cube/card/fold/zoom + speed) | 🗓 v3 |
 | 8 | Universal search (apps/contacts/files/calc/…) | 🗓 v2.1 app search improvements, v3 universal |
-| 9 | Smart categories / auto app library | 🗓 v2.1 |
+| 9 | Smart categories / auto app library | ✅ v2.4 drawer category chips |
 | 10 | Smart stack widgets | 🗓 v3 |
 | 11 | Smart folder (tap = main app, swipe = open) | 🗓 v3 |
 | 12 | Deep gestures (pinch/double-tap/two-finger/per-icon) | ✅ v2 partial (double-tap, swipe-down); 🗓 v3 rest |
@@ -109,12 +118,12 @@ Own implementations only; no copied OS assets or branding.
 ### v2.1 candidates
 
 - ✅ Info sekilas pill v2.1 (date/alarm/battery; weather/calendar later)
-- Auto app-library categories in the drawer
+- ✅ Auto app-library categories in the drawer v2.4
 - Enlarged folders (2×2 / 1×2, tappable icons inside)
-- Icon corner-radius / label-size sliders
-- Widget transparency slider (0–100%)
+- ✅ Icon corner-radius slider v2.4 (label-size later)
+- ✅ Widget transparency slider v2.4 (10–100%)
 - ✅ Auto landscape home layout toggle v2.1
-- Separate drawer grid size
+- ✅ Separate drawer grid size v2.4
 
 ### v3 candidates
 

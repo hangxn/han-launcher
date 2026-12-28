@@ -106,6 +106,14 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
             setOnLightBackground(true);
         }
         mColorExtractor = LocalColorExtractor.newInstance(getContext());
+        applyHanWidgetOpacity();
+    }
+
+    // Han Launcher v2.4: widget transparency slider (10..100%).
+    private void applyHanWidgetOpacity() {
+        int opacity = com.android.launcher3.LauncherPrefs.getPrefs(getContext())
+                .getInt("han_widget_opacity", 100);
+        setAlpha(Math.max(10, Math.min(100, opacity)) / 100f);
     }
 
     @Override
@@ -257,6 +265,7 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        applyHanWidgetOpacity();
         mIsAttachedToWindow = true;
         checkIfAutoAdvance();
         mColorExtractor.setListener(this);

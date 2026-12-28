@@ -36,6 +36,11 @@ object HanPrefs {
     const val KEY_GLASS_SENSOR = "han_glass_sensor"
     const val KEY_ATMOSPHERE = "han_atmosphere"
     const val KEY_ATMOSPHERE_INTENSITY = "han_atmosphere_intensity"
+    const val KEY_DRAWER_CATEGORIES = "han_drawer_categories"
+    const val KEY_DRAWER_CATEGORY = "han_drawer_category"
+    const val KEY_DRAWER_COLUMNS = "han_drawer_columns"
+    const val KEY_ICON_CORNER = "han_icon_corner"
+    const val KEY_WIDGET_OPACITY = "han_widget_opacity"
 
     const val MODE_STANDARD = "standard"
     const val MODE_DRAWER = "drawer"
@@ -126,6 +131,26 @@ object HanPrefs {
 
     fun atmosphereIntensity(context: Context): Int =
         prefs(context).getInt(KEY_ATMOSPHERE_INTENSITY, 50).coerceIn(0, 100)
+
+    /** Drawer auto-category chips (Semua/Sosial/Game/…). Default ON. */
+    fun drawerCategoriesEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DRAWER_CATEGORIES, true)
+
+    /** Selected drawer category id, see HanDrawerCategories. 0 = Semua. */
+    fun drawerCategory(context: Context): Int =
+        prefs(context).getInt(KEY_DRAWER_CATEGORY, 0).coerceIn(0, 4)
+
+    /** Separate drawer columns; 0 = follow home grid, else 3..6. */
+    fun drawerColumns(context: Context): Int =
+        prefs(context).getInt(KEY_DRAWER_COLUMNS, 0).coerceIn(0, 6)
+
+    /** Icon corner radius as % of icon size; -1 = system shape. */
+    fun iconCornerPercent(context: Context): Int =
+        prefs(context).getInt(KEY_ICON_CORNER, -1).coerceIn(-1, 50)
+
+    /** Widget opacity 10..100, 100 = fully opaque (default). */
+    fun widgetOpacity(context: Context): Int =
+        prefs(context).getInt(KEY_WIDGET_OPACITY, 100).coerceIn(10, 100)
 
     fun iconPack(context: Context): String =
         prefs(context).getString(KEY_ICON_PACK, "") ?: ""

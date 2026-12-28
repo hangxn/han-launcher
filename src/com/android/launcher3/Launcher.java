@@ -1284,6 +1284,11 @@ public class Launcher extends StatefulActivity<LauncherState>
             ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
         }
         app.lws.launcherc.han.HanHomeMenu.INSTANCE.refreshAmbient(this);
+        // Han Launcher v2.4: pick up drawer category toggle/selection.
+        if (mAppsView != null) {
+            mAppsView.refreshHanCategories();
+            mAppsView.setupHeader();
+        }
         // Han Launcher v2.2: Mode Standar reconcile (idempotent; covers
         // installs while the launcher was dead / model not yet loaded).
         try {

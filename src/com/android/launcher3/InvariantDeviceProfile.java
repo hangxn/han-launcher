@@ -402,6 +402,17 @@ public class InvariantDeviceProfile {
         // Supported overrides: numRows, numColumns, iconSize
         applyPartnerDeviceProfileOverrides(context, metrics);
 
+        // Han Launcher v2.4: separate drawer grid. 0 = follow home grid.
+        // Applied before DeviceProfiles are built so numShownAllAppsColumns,
+        // cell width and icon size all derive from the chosen column count.
+        // Takes effect on launcher restart (settings says so honestly).
+        int hanDrawerColumns = LauncherPrefs.getPrefs(context)
+                .getInt("han_drawer_columns", 0);
+        if (hanDrawerColumns >= 3 && hanDrawerColumns <= 6) {
+            numAllAppsColumns = hanDrawerColumns;
+            numDatabaseAllAppsColumns = hanDrawerColumns;
+        }
+
         final List<DeviceProfile> localSupportedProfiles = new ArrayList<>();
         defaultWallpaperSize = new Point(displayInfo.currentSize);
         SparseArray<DotRenderer> dotRendererCache = new SparseArray<>();

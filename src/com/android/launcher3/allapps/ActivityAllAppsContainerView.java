@@ -157,6 +157,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
      * View that defines the search box. Result is rendered inside {@link #mSearchRecyclerView}.
      */
     protected View mSearchContainer;
+    // Han Launcher v2.4: drawer category chips (Semua/Sosial/Game/…).
+    private View mHanChips;
+    private boolean mHanChipsBuilt;
     protected SearchUiManager mSearchUiManager;
     protected boolean mUsingTabs;
     protected RecyclerViewFastScroller mTouchHandler;
@@ -251,6 +254,71 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mSearchContainer = inflateSearchBox();
         addView(mSearchContainer);
         mSearchUiManager = (SearchUiManager) mSearchContainer;
+        refreshHanCategories();
+    }
+
+    // ---- Han Launcher v2.4 drawer categories ----
+
+    private boolean hanCategoriesEnabled() {
+        return com.android.launcher3.LauncherPrefs.getPrefs(getContext())
+                .getBoolean("han_drawer_categories", true);
+    }
+
+    private int hanCategory() {
+        if (!hanCategoriesEnabled()) {
+            return 0;
+        }
+        int cat = com.android.launcher3.LauncherPrefs.getPrefs(getContext())
+                .getInt("han_drawer_category", 0);
+        return Math.max(0, Math.min(4, cat));
+    }
+
+    private Predicate<ItemInfo> hanMatcher(Predicate<ItemInfo> base) {
+        return item -> (base == null || base.test(item))
+                && app.lws.launcherc.han.HanDrawerCategories.matches(
+                        getContext(), item, hanCategory());
+    }
+
+    /** Rebuild chips + reapply category filter. Safe to call on resume. */
+    public void refreshHanCategories() {
+        try {
+            if (mHanChips != null) {
+                removeView(mHanChips);
+                mHanChips = null;
+            }
+            if (hanCategoriesEnabled()) {
+                float density = getResources().getDisplayMetrics().density;
+                mHanChips = app.lws.launcherc.han.HanDrawerCategories.buildChips(
+                        getContext(), hanCategory(), picked -> {
+                            com.android.launcher3.LauncherPrefs.getPrefs(getContext())
+                                    .edit().putInt("han_drawer_category", picked).apply();
+                            refreshHanCategories();
+                            AllAppsRecyclerView rv =
+                                    mAH.get(AdapterHolder.MAIN).mRecyclerView;
+                            if (rv != null) {
+                                rv.scrollToTop();
+                            }
+                        });
+                RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
+                        RelativeLayout.LayoutParams.MATCH_PARENT,
+                        RelativeLayout.LayoutParams.WRAP_CONTENT);
+                if (isSearchBarOnBottom()) {
+                    lp.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+                } else {
+                    lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    lp.bottomMargin = (int) (18 * density);
+                }
+                addView(mHanChips, lp);
+            }
+            mHanChipsBuilt = true;
+            // Reapply filter to the main list (personal matcher preserved
+            // when work tabs are in use).
+            mAH.get(AdapterHolder.MAIN).mAppsList.updateItemFilter(
+                    hanMatcher(mUsingTabs ? mPersonalMatcher : null));
+        } catch (Exception e) {
+            // Categories are decorative filtering; never break the drawer.
+            Log.w("HanLauncher", "refreshHanCategories failed", e);
+        }
     }
 
     @Override
@@ -526,7 +594,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAllAppsStore.unregisterIconContainer(mAH.get(AdapterHolder.SEARCH).mRecyclerView);
 
         if (mUsingTabs) {
-            mAH.get(AdapterHolder.MAIN).setup(mViewPager.getChildAt(0), mPersonalMatcher);
+            mAH.get(AdapterHolder.MAIN).setup(mViewPager.getChildAt(0), hanMatcher(mPersonalMatcher));
             mAH.get(AdapterHolder.WORK).setup(mViewPager.getChildAt(1), mWorkManager.getMatcher());
             mAH.get(AdapterHolder.WORK).mRecyclerView.setId(R.id.apps_list_view_work);
             if (FeatureFlags.ENABLE_EXPANDING_PAUSE_WORK_BUTTON.get()) {
@@ -553,7 +621,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             setDeviceManagementResources();
             onActivePageChanged(mViewPager.getNextPage());
         } else {
-            mAH.get(AdapterHolder.MAIN).setup(findViewById(R.id.apps_list_view), null);
+            mAH.get(AdapterHolder.MAIN).setup(findViewById(R.id.apps_list_view), hanMatcher(null));
             mAH.get(AdapterHolder.WORK).mRecyclerView = null;
         }
         setupHeader();
@@ -630,7 +698,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         updateSearchResultsVisibility();
     }
 
-    void setupHeader() {
+    public void setupHeader() {
         mHeader.setVisibility(View.VISIBLE);
         boolean tabsHidden = !mUsingTabs;
         mHeader.setup(
@@ -641,8 +709,12 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 tabsHidden);
 
         int padding = mHeader.getMaxTranslation();
+        // Han v2.4: reserve space for category chips at the bottom.
+        int hanBottom = hanCategoriesEnabled() && !isSearchBarOnBottom()
+                ? (int) (72 * getResources().getDisplayMetrics().density) : 0;
         mAH.forEach(adapterHolder -> {
             adapterHolder.mPadding.top = padding;
+            adapterHolder.mPadding.bottom = hanBottom;
             adapterHolder.applyPadding();
             if (adapterHolder.mRecyclerView != null) {
                 adapterHolder.mRecyclerView.scrollToTop();
