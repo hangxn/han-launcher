@@ -25,7 +25,6 @@ object HanPrefs {
     const val KEY_PREV_GRID = "han_prev_grid"
     const val KEY_GOOGLE_SEARCH = "han_google_search"
     const val KEY_INFO_WIDGET = "han_info_widget"
-    const val KEY_ALLOW_ROTATION = "han_allow_rotation"
 
     const val MODE_STANDARD = "standard"
     const val MODE_DRAWER = "drawer"
@@ -67,8 +66,6 @@ object HanPrefs {
     fun infoWidgetEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_INFO_WIDGET, false)
 
-    fun allowRotationEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_ALLOW_ROTATION, false)
 
     fun iconPack(context: Context): String =
         prefs(context).getString(KEY_ICON_PACK, "") ?: ""

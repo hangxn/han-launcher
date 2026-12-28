@@ -115,10 +115,10 @@ class HanSettingsActivity : Activity() {
             HanPrefs.KEY_GOOGLE_SEARCH, true)
         switchRow("Info sekilas", "Tanggal, alarm berikutnya & baterai di atas layar utama",
             HanPrefs.KEY_INFO_WIDGET, false)
+        // Upstream RotationHelper key: same prefs file, listener fires
+        // immediately, no restart needed.
         switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",
-            HanPrefs.KEY_ALLOW_ROTATION, false) {
-            toast("Rotasi berubah setelah launcher dimuat ulang")
-        }
+            "pref_allowRotation", false)
 
         section("Ikon")
         choiceRow("Paket ikon (icon pack)", iconPackLabel()) { pickIconPack() }

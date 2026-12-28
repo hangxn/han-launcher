@@ -1283,11 +1283,8 @@ public class Launcher extends StatefulActivity<LauncherState>
         if (hanInfo instanceof app.lws.launcherc.han.HanInfoView) {
             ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
         }
-        // Han Launcher: optional landscape home layout.
-        setRequestedOrientation(
-                app.lws.launcherc.han.HanPrefs.INSTANCE.allowRotationEnabled(this)
-                        ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-                        : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        // Landscape rotation is handled by upstream RotationHelper
+        // (pref_allowRotation, exposed in Han settings).
         TraceHelper.INSTANCE.endSection(traceToken);
     }
 
