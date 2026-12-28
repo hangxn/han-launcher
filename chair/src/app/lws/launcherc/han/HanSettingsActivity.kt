@@ -147,7 +147,7 @@ class HanSettingsActivity : Activity() {
                 category = null; buildUi()
             }
             title(names[category] ?: "Pengaturan")
-            subtitle("Han Launcher v2.4.0")
+            subtitle("Han Launcher v2.5.0")
         }
 
         cat("layar")
@@ -222,6 +222,19 @@ class HanSettingsActivity : Activity() {
         switchRow("Info sekilas", "Tanggal, alarm berikutnya & baterai di atas layar utama",
             HanPrefs.KEY_INFO_WIDGET, false)
         sliderRow("Transparansi widget", HanPrefs.KEY_WIDGET_OPACITY, 100, 100, "%", 10)
+        choiceRow("Folder besar", "Tekan lama folder: ukuran 1×1 / 2×1 / 1×2 / 2×2") {
+            AlertDialog.Builder(this)
+                .setTitle("Folder besar")
+                .setMessage(
+                    "Tekan lama folder di layar utama, lalu pilih Ukuran. " +
+                        "Folder 2×2, 2×1, atau 1×2 menampilkan isinya sebagai ikon " +
+                        "yang bisa langsung diketuk untuk membuka aplikasi. " +
+                        "Ketuk area kosong atau sel +N untuk membuka folder penuh. " +
+                        "Menu yang sama juga berisi Nama otomatis, Ganti nama, dan Pindah folder.",
+                )
+                .setPositiveButton("Mengerti", null)
+                .show()
+        }
         // Upstream RotationHelper key: same prefs file, listener fires
         // immediately, no restart needed.
         switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",

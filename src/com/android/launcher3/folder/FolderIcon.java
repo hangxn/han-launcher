@@ -36,6 +36,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewDebug;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
@@ -117,6 +118,9 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     private PreviewItemManager mPreviewItemManager;
     private PreviewItemDrawingParams mTmpParams = new PreviewItemDrawingParams(0, 0, 0);
     private List<WorkspaceItemInfo> mCurrentPreviewItems = new ArrayList<>();
+
+    // Han enlarged folder (v2.5): tappable content grid child, null at 1x1.
+    private View mHanGrid;
 
     boolean mAnimating = false;
 
@@ -225,6 +229,7 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
         icon.updatePreviewItems(false);
 
         folderInfo.addListener(icon);
+        icon.refreshHanEnlarged();
 
         return icon;
     }
@@ -595,6 +600,10 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
 
+        if (app.lws.launcherc.han.HanEnlargedFolder.INSTANCE.isEnlarged(mInfo)) {
+            drawDot(canvas);
+            return;
+        }
         if (!mBackgroundIsVisible) return;
 
         mPreviewItemManager.recomputePreviewDrawingParams();
@@ -619,6 +628,16 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
             Rect iconBounds = mDotParams.iconBounds;
             // FolderIcon draws the icon to be top-aligned (with padding) & horizontally-centered
             int iconSize = mActivity.getDeviceProfile().iconSizePx;
+            if (app.lws.launcherc.han.HanEnlargedFolder.INSTANCE.isEnlarged(mInfo)) {
+                iconBounds.left = getWidth() - iconSize;
+                iconBounds.right = getWidth();
+                iconBounds.top = getPaddingTop();
+                iconBounds.bottom = iconBounds.top + iconSize;
+                mDotParams.scale = Math.max(0, mDotScale - mBackground.getScaleProgress());
+                mDotParams.dotColor = mBackground.getDotColor();
+                mDotRenderer.draw(canvas, mDotParams);
+                return;
+            }
             iconBounds.left = (getWidth() - iconSize) / 2;
             iconBounds.right = iconBounds.left + iconSize;
             iconBounds.top = getPaddingTop();
@@ -661,6 +680,7 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     @Override
     public void onItemsChanged(boolean animate) {
         updatePreviewItems(animate);
+        refreshHanEnlarged();
         invalidate();
         requestLayout();
     }
@@ -681,6 +701,7 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     @Override
     public void onAdd(WorkspaceItemInfo item, int rank) {
         updatePreviewItems(false);
+        refreshHanEnlarged();
         boolean wasDotted = mDotInfo.hasDot();
         mDotInfo.addDotInfo(mActivity.getDotInfoForItem(item));
         boolean isDotted = mDotInfo.hasDot();
@@ -693,6 +714,7 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     @Override
     public void onRemove(List<WorkspaceItemInfo> items) {
         updatePreviewItems(false);
+        refreshHanEnlarged();
         boolean wasDotted = mDotInfo.hasDot();
         items.stream().map(mActivity::getDotInfoForItem).forEach(mDotInfo::subtractDotInfo);
         boolean isDotted = mDotInfo.hasDot();
@@ -735,6 +757,64 @@ public class FolderIcon extends FrameLayout implements FolderListener, IconLabel
     public void cancelLongPress() {
         super.cancelLongPress();
         mLongPressHelper.cancelLongPress();
+    }
+
+
+    /**
+     * Han enlarged folder (v2.5): rebuild the tappable content grid and
+     * glass card when spanX/spanY > 1; restore the classic preview at 1x1.
+     */
+    public void refreshHanEnlarged() {
+        if (mFolderName == null) return;
+        if (mHanGrid != null) {
+            removeView(mHanGrid);
+            mHanGrid = null;
+        }
+        boolean enlarged = app.lws.launcherc.han.HanEnlargedFolder.INSTANCE.isEnlarged(mInfo);
+        FrameLayout.LayoutParams nameLp =
+                (FrameLayout.LayoutParams) mFolderName.getLayoutParams();
+        if (!enlarged) {
+            setBackground(null);
+            if (nameLp != null && mActivity != null) {
+                DeviceProfile grid = mActivity.getDeviceProfile();
+                nameLp.gravity = Gravity.TOP;
+                nameLp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                nameLp.topMargin = grid.iconSizePx + grid.iconDrawablePaddingPx;
+                nameLp.bottomMargin = 0;
+                mFolderName.setLayoutParams(nameLp);
+            }
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        setBackground(app.lws.launcherc.han.HanGlass.INSTANCE.background(getContext(), 24f, 1f));
+        mHanGrid = app.lws.launcherc.han.HanEnlargedFolder.INSTANCE.buildContentGrid(this);
+        if (mHanGrid != null) {
+            FrameLayout.LayoutParams gridLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            gridLp.bottomMargin = mInfo.spanY > 1 ? (int) (26 * density) : 0;
+            addView(mHanGrid, 0, gridLp);
+        }
+        if (nameLp != null) {
+            nameLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            nameLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            nameLp.topMargin = 0;
+            nameLp.bottomMargin = (int) (4 * density);
+            mFolderName.setLayoutParams(nameLp);
+        }
+        mFolderName.setVisibility(mInfo.spanY > 1 ? VISIBLE : INVISIBLE);
+        bringChildToFront(mFolderName);
+    }
+
+    @Override
+    public boolean performLongClick() {
+        // Han v2.5: folder long-press opens the Han folder menu (resize,
+        // rename, auto-name, move). Dragging stays available via
+        // "Pindah folder" in that menu.
+        if (mInfo != null && !isInHotseat()) {
+            app.lws.launcherc.han.HanEnlargedFolder.INSTANCE.showMenu(this);
+            return true;
+        }
+        return super.performLongClick();
     }
 
     public void removeListeners() {

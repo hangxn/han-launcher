@@ -19,6 +19,19 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.5.0
+
+- **Enlarged folders**: long-press any folder → Ukuran 1×1 / 2×1 /
+  1×2 / 2×2. Enlarged folders show their contents as real tappable
+  icons inside a liquid-glass card (tap an icon to launch it, tap
+  empty space or the "+N" cell to open the full folder). Span is
+  stored in the layout DB, so it survives restart, backup/restore,
+  and per-grid layouts. Growing checks real grid occupancy and
+  moves to the first vacant area on the same screen if needed.
+- **Smart folder auto-name**: the same long-press menu can name a
+  folder after its majority app category (Sosial / Game /
+  Produktivitas), plus rename and move (drag) entries.
+
 ## What's new in v2.4.0
 
 - **iOS-style grid**: new 4×6 home grid (4 columns, 6 rows, 4-icon

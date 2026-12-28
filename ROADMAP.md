@@ -11,14 +11,22 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.5.0
+- Enlarged folders 2×2 / 2×1 / 1×2 with directly tappable contents
+  (long-press folder → Ukuran; span persisted in layout DB, occupancy-
+  checked resize, glass card, +N overflow cell opens full folder)
+- Smart folder auto-name by majority category + rename/move in the
+  same long-press folder menu
+- Daily upgrade note: this batch was shipped early on request; the
+  next daily batch takes the NEXT roadmap item, not enlarged folders
+
 ## Shipped in v2.4.0
 - iOS-style 4×6 grid (+4×5, 5×6) with visual glass grid picker; per-grid layout DBs
 - Drawer auto-category chips (Semua/Sosial/Game/Produktivitas/Lainnya, toggle)
 - Separate drawer grid columns (Otomatis/3/4/5/6)
 - Icon corner-radius slider (system shape or 0–50%)
 - Widget transparency slider (10–100%)
-- Enlarged folders deferred: folder preview/open geometry interacts with
-  grid spans and drag; needs its own focused batch + phone verification
+- Enlarged folders deferred to its own batch (shipped in v2.5.0)
 
 ## Shipped in v2.3.0
 - Real liquid glass (QWEA0/Liquid-Glass-Android, MIT) on dock/search/info/menu/preview
@@ -75,7 +83,7 @@ discussion).
 | 8 | Universal search (apps/contacts/files/calc/…) | 🗓 v2.1 app search improvements, v3 universal |
 | 9 | Smart categories / auto app library | ✅ v2.4 drawer category chips |
 | 10 | Smart stack widgets | 🗓 v3 |
-| 11 | Smart folder (tap = main app, swipe = open) | 🗓 v3 |
+| 11 | Smart folder (tap = main app, swipe = open) | ✅ v2.5 auto-name + enlarged tappable folders; swipe-open later |
 | 12 | Deep gestures (pinch/double-tap/two-finger/per-icon) | ✅ v2 partial (double-tap, swipe-down); 🗓 v3 rest |
 | 13 | Edge sidebar panel | 🗓 v3 |
 | 14 | Left dashboard/feed page | 🗓 v3 |
@@ -119,7 +127,7 @@ Own implementations only; no copied OS assets or branding.
 
 - ✅ Info sekilas pill v2.1 (date/alarm/battery; weather/calendar later)
 - ✅ Auto app-library categories in the drawer v2.4
-- Enlarged folders (2×2 / 1×2, tappable icons inside)
+- ✅ Enlarged folders (2×2 / 2×1 / 1×2, tappable icons inside) v2.5
 - ✅ Icon corner-radius slider v2.4 (label-size later)
 - ✅ Widget transparency slider v2.4 (10–100%)
 - ✅ Auto landscape home layout toggle v2.1
