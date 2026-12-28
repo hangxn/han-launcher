@@ -30,12 +30,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.4.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.4.0" --notes "Han Launcher v2.4.0
+          gh release create v2.5.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.5.0" --notes "Han Launcher v2.5.0
 
-          - Grid layar utama ala iOS: 4x6 (dock 4 ikon) + 4x5 + 5x6, pemilih grid kaca dengan pratinjau mini
-          - Tiap grid punya layout sendiri, ganti grid tidak menghapus layout lama
-          - Kategori otomatis laci aplikasi: Semua, Sosial, Game, Produktivitas, Lainnya
-          - Grid laci terpisah (3-6 kolom)
-          - Slider radius sudut ikon dan transparansi widget
+          - Folder besar: tekan lama folder, pilih ukuran 1x1 / 2x1 / 1x2 / 2x2
+          - Isi folder besar bisa diketuk langsung untuk membuka aplikasi, tanpa membuka folder
+          - Sel +N untuk isi berlebih, ketuk area kosong membuka folder penuh
+          - Nama otomatis folder dari kategori isinya + ganti nama
+          - Ukuran folder tersimpan, aman restart dan ganti grid
 
           Universal APK Android 9+. Update aman, layout tersimpan."
