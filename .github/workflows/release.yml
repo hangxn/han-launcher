@@ -30,19 +30,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.0.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.0.0" --notes "Han Launcher v2.0.0
+          gh release create v2.1.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.1.0" --notes "Han Launcher v2.1.0
 
-          Baru di v2:
-          - Bug search bar app drawer diperbaiki (tidak ada lagi band abu-abu raksasa)
-          - Liquid glass: search bar, dock, folder, app drawer (blur asli Android 12+, fallback aman)
-          - Ganti model ala ColorOS: Mode Standar / Laci / Sederhana + preset gaya
-          - Icon pack pihak ketiga (pasang aplikasi icon pack, pilih di pengaturan Han Launcher)
-          - Material You + themed icons
-          - Grid bebas, sembunyikan aplikasi, label home opsional
-          - Gesture: swipe bawah notifikasi, double-tap tidur
-          - Backup/restore layout lokal
-          - Mode hemat daya hitam-putih
-          - Fitur root opsional (off default, selalu konfirmasi): freeze aplikasi, force-stop, bersihkan cache, skala animasi desimal, menu reboot lanjutan
+          Perbaikan dari laporan tes HP:
+          - Dock ala iPhone: pill kaca melayang pas mengelilingi ikon, tidak ada lagi area kosong raksasa di bawah
+          - Google Search bar kembali tampil di home (pill Telusuri Google + mic), bisa dimatikan di pengaturan
+          - Liquid glass lebih tembus cahaya, wallpaper kelihatan, highlight tepi lebih tegas
+          - Ikon aplikasi jadi HX hitam-putih sesuai GitHub (bukan rumah biru lagi)
 
-          Universal APK Android 9+. Update dari v1.0.0 aman, layout tersimpan.
-          Roadmap fitur berikutnya ada di ROADMAP.md."
+          Roadmap v2.1:
+          - Info sekilas opt-in: tanggal, alarm berikutnya, baterai
+          - Toggle home screen landscape
+
+          Universal APK Android 9+. Update dari v2.0.0 aman, layout tersimpan."
