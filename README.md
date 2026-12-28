@@ -19,6 +19,23 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.1.0
+
+- **iPhone-style floating dock**: the glass pill now hugs the icon row
+  (side margins, icons centered) instead of covering the whole hotseat
+  area with a tall empty block.
+- **Google search bar is back**: the base QSB was an empty stub view, so
+  no search bar ever rendered. Han Launcher now ships its own glass
+  search pill under the dock (tap = Google search, mic = voice search),
+  toggleable in settings, on by default.
+- **Liquid glass you can actually see**: much more translucent veil +
+  brighter specular edge + top highlight on dock, search, folders, and
+  drawer, so the wallpaper shows through.
+- **HX app icon everywhere**: the chair flavor's blue-gradient house
+  icon no longer overrides the black-and-white HX monogram.
+- **Info sekilas** (opt-in): date, next alarm, battery in a glass pill.
+- **Optional landscape home layout** toggle.
+
 ## What's new in v2.0.0
 
 - **Fixed app-drawer search bar**: the oversized pill and the mismatched

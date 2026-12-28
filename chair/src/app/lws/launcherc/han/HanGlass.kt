@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.view.WindowManager
 
@@ -50,6 +51,18 @@ object HanGlass {
 
     /**
      * Glass (or solid fallback) background drawable.
+     *
+     * v2.1: v2 read as flat dark gray on dark wallpapers because the tint
+     * was nearly opaque. Real liquid glass is mostly transparent with a
+     * bright specular edge and a soft top highlight, letting the wallpaper
+     * show through. Dark glass is therefore a white-tinted veil (alpha
+     * ~64 -> 28) over whatever is behind; light glass stays brighter for
+     * label readability. A second layer adds the top highlight streak.
+     * True backdrop blur for dock/folder is not safely available to a
+     * non-system launcher (RenderEffect blurs the view's own content, not
+     * what is behind it), so translucency + highlight carry the effect;
+     * window blur (below) still applies while the drawer is open.
+     *
      * @param radiusDp corner radius
      * @param strength 0f..1f translucency strength of the glass tint
      */
@@ -60,45 +73,58 @@ object HanGlass {
         val glass = HanPrefs.glassEnabled(context) && !bw
         val accent = accentColor(context)
 
-        val drawable = GradientDrawable()
-        drawable.shape = GradientDrawable.RECTANGLE
-        drawable.cornerRadius = radiusDp * density
-        if (glass) {
-            val base = if (dark) Color.rgb(28, 28, 32) else Color.rgb(245, 245, 248)
-            val tinted = if (HanPrefs.materialYouEnabled(context)) {
-                blend(base, accent, 36)
-            } else {
-                base
-            }
-            val topAlpha = (if (dark) 150 else 190) * strength
-            val bottomAlpha = (if (dark) 105 else 150) * strength
-            drawable.colors = intArrayOf(
-                Color.argb(topAlpha.toInt(), Color.red(tinted), Color.green(tinted),
-                    Color.blue(tinted)),
-                Color.argb(bottomAlpha.toInt(), Color.red(tinted), Color.green(tinted),
-                    Color.blue(tinted)),
-            )
-            drawable.orientation = GradientDrawable.Orientation.TOP_BOTTOM
-            // Specular highlight edge, the defining liquid-glass cue.
-            val strokeAlpha = if (dark) 110 else 160
-            drawable.setStroke(
-                (1f * density).toInt().coerceAtLeast(1),
-                Color.argb(strokeAlpha, 255, 255, 255),
-            )
-        } else {
+        val base = GradientDrawable()
+        base.shape = GradientDrawable.RECTANGLE
+        base.cornerRadius = radiusDp * density
+        if (!glass) {
             val solid = when {
                 bw && dark -> Color.BLACK
                 bw -> Color.WHITE
                 dark -> Color.rgb(30, 30, 34)
                 else -> Color.rgb(242, 242, 245)
             }
-            drawable.setColor(solid)
-            drawable.setStroke(
+            base.setColor(solid)
+            base.setStroke(
                 (1f * density).toInt().coerceAtLeast(1),
-                if (dark) Color.argb(60, 255, 255, 255) else Color.argb(40, 0, 0, 0),
+                if (dark) Color.argb(70, 255, 255, 255) else Color.argb(50, 0, 0, 0),
             )
+            return base
         }
-        return drawable
+
+        // Veil color: near-white in dark mode so the surface lightens what
+        // is behind it like frosted glass; near-white fill in light mode.
+        var veil = if (dark) Color.rgb(235, 238, 245) else Color.rgb(255, 255, 255)
+        if (HanPrefs.materialYouEnabled(context)) {
+            veil = blend(veil, accent, if (dark) 46 else 30)
+        }
+        val topAlpha = ((if (dark) 66 else 150) * strength).toInt().coerceIn(0, 255)
+        val bottomAlpha = ((if (dark) 30 else 105) * strength).toInt().coerceIn(0, 255)
+        base.colors = intArrayOf(
+            Color.argb(topAlpha, Color.red(veil), Color.green(veil), Color.blue(veil)),
+            Color.argb(bottomAlpha, Color.red(veil), Color.green(veil), Color.blue(veil)),
+        )
+        base.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        // Specular edge: brighter than v2 so the pill outline reads as glass.
+        base.setStroke(
+            (1f * density).toInt().coerceAtLeast(1),
+            if (dark) Color.argb(150, 255, 255, 255) else Color.argb(190, 255, 255, 255),
+        )
+
+        // Top highlight streak, inset from the edges.
+        val highlight = GradientDrawable()
+        highlight.shape = GradientDrawable.RECTANGLE
+        highlight.cornerRadius = (radiusDp * 0.7f) * density
+        highlight.colors = intArrayOf(
+            Color.argb(if (dark) 52 else 90, 255, 255, 255),
+            Color.argb(0, 255, 255, 255),
+        )
+        highlight.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+
+        val layers = LayerDrawable(arrayOf(base, highlight))
+        val sideInset = (14f * density).toInt()
+        layers.setLayerInset(1, sideInset, (1.5f * density).toInt(), sideInset,
+            (radiusDp * 0.9f * density).toInt())
+        return layers
     }
 
     /**

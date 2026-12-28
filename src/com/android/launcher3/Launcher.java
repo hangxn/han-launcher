@@ -1275,6 +1275,19 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
 
         DragView.removeAllViews(this);
+        // Han Launcher: pick up dock/search-bar/glass changes from settings.
+        if (mHotseat != null) {
+            mHotseat.refreshHanDock();
+        }
+        android.view.View hanInfo = findViewById(R.id.han_info);
+        if (hanInfo instanceof app.lws.launcherc.han.HanInfoView) {
+            ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
+        }
+        // Han Launcher: optional landscape home layout.
+        setRequestedOrientation(
+                app.lws.launcherc.han.HanPrefs.INSTANCE.allowRotationEnabled(this)
+                        ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                        : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         TraceHelper.INSTANCE.endSection(traceToken);
     }
 

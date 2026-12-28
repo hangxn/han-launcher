@@ -11,6 +11,15 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.1.0
+
+- Floating iPhone-style glass dock pill (fixes tall empty dock)
+- Google search bar restored (own glass QSB pill, toggle, default on)
+- Liquid glass rework: real translucency + specular highlight
+- HX B/W app icon on every surface (flavor override fixed)
+- Info sekilas pill (date/next alarm/battery, opt-in)
+- Optional landscape home layout toggle
+
 ## Shipped in v2.0.0
 
 - App-drawer search-bar bug fix (52dp pill, theme-correct header)
@@ -36,7 +45,7 @@ discussion).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 1 | Multi-mode layout (grid/text-list/tile hub/landscape) | 🗓 v3 (landscape layout v2.1) |
+| 1 | Multi-mode layout (grid/text-list/tile hub/landscape) | ✅ landscape toggle v2.1; 🗓 v3 text-list/tile |
 | 2 | Adaptive color / Material You | ✅ v2 |
 | 3 | Free grid customization home+drawer separately | ✅ v2 grid picker (home); 🗓 v2.1 separate drawer grid |
 | 4 | Icon pack + shape editor per-app | ✅ v2 icon pack; 🗓 v2.1 icon corner/shape slider, per-app later |
@@ -88,12 +97,12 @@ Own implementations only; no copied OS assets or branding.
 
 ### v2.1 candidates
 
-- Info widget (weather/calendar at a glance, generic function)
+- ✅ Info sekilas pill v2.1 (date/alarm/battery; weather/calendar later)
 - Auto app-library categories in the drawer
 - Enlarged folders (2×2 / 1×2, tappable icons inside)
 - Icon corner-radius / label-size sliders
 - Widget transparency slider (0–100%)
-- Auto landscape home layout
+- ✅ Auto landscape home layout toggle v2.1
 - Separate drawer grid size
 
 ### v3 candidates

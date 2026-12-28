@@ -17,7 +17,9 @@
 package com.android.launcher3;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -41,6 +43,8 @@ public class Hotseat extends CellLayout implements Insettable {
     private boolean mSendTouchToWorkspace;
 
     private final View mQsb;
+    private Rect mLastInsets;
+    private Drawable mDockBackground;
 
     public Hotseat(Context context) {
         this(context, null);
@@ -55,11 +59,11 @@ public class Hotseat extends CellLayout implements Insettable {
 
         mQsb = LayoutInflater.from(context).inflate(R.layout.search_container_hotseat, this, false);
         addView(mQsb);
-        // Han Launcher liquid-glass dock background.
-        if (app.lws.launcherc.han.HanPrefs.INSTANCE.glassEnabled(context)) {
-            setBackground(app.lws.launcherc.han.HanGlass.INSTANCE
-                    .background(context, 28f, 0.8f));
-        }
+        // Han Launcher v2.1: NO background on the whole hotseat. The hotseat
+        // view spans icons + QSB space + nav inset, so a full-view glass
+        // background became a tall empty pill (v2.0.0 screenshot bug). The
+        // iPhone-style dock pill is drawn in dispatchDraw around the icon
+        // row only; the Google search pill below it is HanSearchBar.
     }
 
     /**
@@ -90,8 +94,11 @@ public class Hotseat extends CellLayout implements Insettable {
 
     @Override
     public void setInsets(Rect insets) {
+        mLastInsets = new Rect(insets);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
         DeviceProfile grid = mActivity.getDeviceProfile();
+        boolean showQsb = app.lws.launcherc.han.HanPrefs.INSTANCE
+                .googleSearchEnabled(getContext());
 
         if (grid.isVerticalBarLayout()) {
             mQsb.setVisibility(View.GONE);
@@ -104,16 +111,65 @@ public class Hotseat extends CellLayout implements Insettable {
                 lp.width = grid.hotseatBarSizePx + insets.right;
             }
         } else {
-            mQsb.setVisibility(View.VISIBLE);
+            mQsb.setVisibility(showQsb ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = grid.hotseatBarSizePx;
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
+        if (!grid.isVerticalBarLayout() && !showQsb && !grid.isQsbInline) {
+            // Search bar hidden by the user: move the icon row (and its dock
+            // pill) down into the reserved QSB space instead of leaving a
+            // tall empty gap under the icons.
+            padding.top += grid.hotseatQsbSpace + grid.hotseatQsbVisualHeight;
+        }
         setPadding(padding.left, padding.top, padding.right, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
+        invalidate();
+    }
+
+    /** Re-apply dock/search-bar state after returning from Han settings. */
+    public void refreshHanDock() {
+        mDockBackground = null;
+        if (mLastInsets != null && mActivity != null) {
+            setInsets(mLastInsets);
+        }
+        invalidate();
+    }
+
+    /**
+     * iPhone-style floating dock: a liquid-glass pill hugging the icon row
+     * (or column in landscape), side margins, icons centered inside. Drawn
+     * behind the children; touch/drag/drop are untouched because the
+     * CellLayout geometry does not change.
+     */
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        DeviceProfile dp = mActivity != null ? mActivity.getDeviceProfile() : null;
+        if (dp != null && getWidth() > 0 && getHeight() > 0) {
+            if (mDockBackground == null) {
+                mDockBackground = app.lws.launcherc.han.HanGlass.INSTANCE
+                        .background(getContext(), 30f, 1f);
+            }
+            float density = getResources().getDisplayMetrics().density;
+            int side = Math.round(12f * density);
+            int pad = Math.round(6f * density);
+            Rect pill = new Rect();
+            if (dp.isVerticalBarLayout()) {
+                int cellW = dp.hotseatCellHeightPx;
+                int left = getPaddingLeft() - pad;
+                pill.set(left, side, left + cellW + 2 * pad, getHeight() - side);
+            } else {
+                int top = Math.max(0, getPaddingTop() - pad);
+                int bottom = getPaddingTop() + dp.hotseatCellHeightPx + pad;
+                pill.set(side, top, getWidth() - side, Math.min(bottom, getHeight()));
+            }
+            mDockBackground.setBounds(pill);
+            mDockBackground.draw(canvas);
+        }
+        super.dispatchDraw(canvas);
     }
 
     public void setWorkspace(Workspace<?> w) {
@@ -157,6 +213,12 @@ public class Hotseat extends CellLayout implements Insettable {
         int width = dp.hotseatQsbWidth;
         if (width == 0) {
             width = getShortcutsAndWidgets().getMeasuredWidth() - dp.hotseatQsbHeight / 2;
+        }
+        // Han Launcher: search pill aligns with the dock pill (12dp sides).
+        int maxWidth = getMeasuredWidth()
+                - Math.round(24f * getResources().getDisplayMetrics().density);
+        if (maxWidth > 0 && width > maxWidth) {
+            width = maxWidth;
         }
         mQsb.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(dp.hotseatQsbHeight, MeasureSpec.EXACTLY));

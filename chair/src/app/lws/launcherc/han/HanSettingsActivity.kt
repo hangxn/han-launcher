@@ -64,7 +64,7 @@ class HanSettingsActivity : Activity() {
         refreshers.clear()
 
         title("Han Launcher")
-        subtitle("Pengaturan v2.0.0 — mode, kaca cair, ikon, gestur, root")
+        subtitle("Pengaturan v2.1.0 — mode, kaca cair, ikon, gestur, root")
 
         section("Mode layar utama")
         choiceRow("Model launcher", modeLabel(HanPrefs.mode(this))) {
@@ -111,6 +111,14 @@ class HanSettingsActivity : Activity() {
             HanPrefs.KEY_LABELS, true) { toast("Label berubah setelah launcher dimuat ulang") }
         switchRow("Mode hemat hitam-putih", "Material monokrom, blur mati, lebih ringan",
             HanPrefs.KEY_BW_SAVER, false)
+        switchRow("Bilah pencarian Google", "Pill pencarian di bawah dock, ketuk untuk mencari",
+            HanPrefs.KEY_GOOGLE_SEARCH, true)
+        switchRow("Info sekilas", "Tanggal, alarm berikutnya & baterai di atas layar utama",
+            HanPrefs.KEY_INFO_WIDGET, false)
+        switchRow("Putar layar utama (landscape)", "Tata letak menyesuaikan saat HP dimiringkan",
+            HanPrefs.KEY_ALLOW_ROTATION, false) {
+            toast("Rotasi berubah setelah launcher dimuat ulang")
+        }
 
         section("Ikon")
         choiceRow("Paket ikon (icon pack)", iconPackLabel()) { pickIconPack() }

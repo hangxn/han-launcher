@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Han Launcher: black background for the HX adaptive icon (matches the
+     hangxn GitHub avatar). Replaces the base blue gradient that shipped
+     with a white house glyph. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#000000" />
+</shape>
