@@ -30,12 +30,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.5.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.5.0" --notes "Han Launcher v2.5.0
+          gh release create v2.6.0 build/outputs/apk/chairWithoutQuickstep/release/*.apk --target c14 --title "Han Launcher v2.6.0" --notes "Han Launcher v2.6.0
 
-          - Folder besar: tekan lama folder, pilih ukuran 1x1 / 2x1 / 1x2 / 2x2
-          - Isi folder besar bisa diketuk langsung untuk membuka aplikasi, tanpa membuka folder
-          - Sel +N untuk isi berlebih, ketuk area kosong membuka folder penuh
-          - Nama otomatis folder dari kategori isinya + ganti nama
-          - Ukuran folder tersimpan, aman restart dan ganti grid
+          - Sidebar tepi (edge panel): handle tipis di tepi kanan layar, ketuk atau geser ke dalam
+          - Panel kaca berisi aplikasi pin (maks 12): ketuk buka, tekan lama lepas, tombol + tambah
+          - Aksi cepat: senter, pengaturan Han, semua aplikasi, wallpaper
+          - Pengaturan di Gerakan & Animasi: on/off, sisi kiri/kanan, posisi vertikal handle, pilih aplikasi pin
+          - Panel juga bisa dibuka dari tekan lama layar utama > Sidebar tepi
+          - Catatan: sidebar hanya di dalam launcher, tidak melayang di atas aplikasi lain
 
           Universal APK Android 9+. Update aman, layout tersimpan."
