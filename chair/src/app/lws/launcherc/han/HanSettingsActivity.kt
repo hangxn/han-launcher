@@ -136,7 +136,7 @@ class HanSettingsActivity : Activity() {
             categoryCard("⌂", "Layar Utama", "Model, preset, info sekilas & pencarian", "layar")
             categoryCard("◍", "Dock & Kaca", "Liquid glass asli, border dock & atmosfer", "dock")
             categoryCard("▦", "Laci Aplikasi", "Sembunyikan aplikasi dari laci", "laci")
-            categoryCard("✦", "Gerakan & Animasi", "Gestur dan efek gulir halaman", "gerakan")
+            categoryCard("✦", "Gerakan & Animasi", "Gestur, sidebar tepi & efek gulir", "gerakan")
             categoryCard("⚙", "Lainnya", "Cadangan, hemat daya, root & tentang", "lainnya")
         } else {
             val names = mapOf(
@@ -305,6 +305,30 @@ class HanSettingsActivity : Activity() {
         }
         switchRow("Geser ke bawah: notifikasi", "Dari area atas layar utama",
             HanPrefs.KEY_SWIPE_DOWN_NOTIF, true)
+        section("Sidebar tepi")
+        switchRow("Sidebar tepi (edge panel)",
+            "Handle tipis di tepi layar: ketuk/geser ke dalam untuk panel " +
+                "aplikasi pin + aksi cepat. Panel juga bisa dibuka dari " +
+                "tekan lama layar utama",
+            HanPrefs.KEY_SIDEBAR, true)
+        choiceRow("Sisi sidebar", sidebarSideLabel()) {
+            val labels = arrayOf("Kanan", "Kiri")
+            val values = arrayOf("kanan", "kiri")
+            AlertDialog.Builder(this)
+                .setTitle("Sisi sidebar")
+                .setItems(labels) { _, which ->
+                    HanPrefs.prefs(this).edit()
+                        .putString(HanPrefs.KEY_SIDEBAR_SIDE, values[which]).apply()
+                    toast("Sidebar di sisi ${labels[which].lowercase()}")
+                    buildUi()
+                }
+                .show()
+        }
+        sliderRow("Posisi vertikal handle", HanPrefs.KEY_SIDEBAR_Y, 50, 80, "%", 20)
+        choiceRow("Aplikasi di sidebar",
+            "${HanPrefs.sidebarApps(this).size} aplikasi terpin (maks 12)") {
+            pickSidebarApps()
+        }
 
         cat("lainnya")
         section("Cadangan")
@@ -705,6 +729,40 @@ class HanSettingsActivity : Activity() {
                     .setPositiveButton("Simpan") { _, _ ->
                         HanPrefs.setHiddenApps(this, hidden)
                         toast("${hidden.size} aplikasi disembunyikan")
+                        buildUi()
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
+            }
+        }.start()
+    }
+
+    private fun sidebarSideLabel(): String =
+        if (HanPrefs.sidebarSide(this) == "kiri") "Kiri" else "Kanan"
+
+    private fun pickSidebarApps() {
+        Thread {
+            val apps = loadApps()
+            val pinned = HanPrefs.sidebarApps(this).toMutableList()
+            val checked = apps.map {
+                pinned.contains(it.component.flattenToString())
+            }.toBooleanArray()
+            runOnUiThread {
+                AlertDialog.Builder(this)
+                    .setTitle("Aplikasi di sidebar (maks 12)")
+                    .setMultiChoiceItems(
+                        apps.map { it.label }.toTypedArray(), checked,
+                    ) { _, which, isChecked ->
+                        val key = apps[which].component.flattenToString()
+                        if (isChecked) {
+                            if (!pinned.contains(key)) pinned.add(key)
+                        } else {
+                            pinned.remove(key)
+                        }
+                    }
+                    .setPositiveButton("Simpan") { _, _ ->
+                        HanPrefs.setSidebarApps(this, pinned.take(12))
+                        toast("${pinned.take(12).size} aplikasi di sidebar")
                         buildUi()
                     }
                     .setNegativeButton("Batal", null)

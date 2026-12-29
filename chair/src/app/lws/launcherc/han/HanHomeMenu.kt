@@ -207,6 +207,10 @@ object HanHomeMenu {
             }
         }
         row("✎", "Edit Layar Utama") { dismiss(); openSettings(launcher, "layar") }
+        row("▥", "Sidebar tepi") {
+            dismiss()
+            HanSidebar.show(launcher)
+        }
         row("☰", "Daftar Aplikasi") {
             dismiss()
             launcher.stateManager.goToState(LauncherState.ALL_APPS)

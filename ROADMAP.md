@@ -11,6 +11,14 @@ Status key: ✅ done · 🗓 planned (with target) · 🔬 needs research ·
 🚫 won't do (with reason; revisit only with explicit per-feature
 discussion).
 
+## Shipped in v2.6.0
+- Smart sidebar / edge panel: thin edge handle (tap or swipe inward),
+  liquid-glass panel with pinned apps (max 12, order kept, long-press
+  to unpin, "+" picker) + quick actions (flashlight, settings, all
+  apps, wallpaper); side/position/on-off in settings; also opens from
+  the long-press home menu. Launcher-window only (no overlay
+  permission), so it does not float over other apps
+
 ## Shipped in v2.5.0
 - Enlarged folders 2×2 / 2×1 / 1×2 with directly tappable contents
   (long-press folder → Ukuran; span persisted in layout DB, occupancy-
@@ -85,7 +93,7 @@ discussion).
 | 10 | Smart stack widgets | 🗓 v3 |
 | 11 | Smart folder (tap = main app, swipe = open) | ✅ v2.5 auto-name + enlarged tappable folders; swipe-open later |
 | 12 | Deep gestures (pinch/double-tap/two-finger/per-icon) | ✅ v2 partial (double-tap, swipe-down); 🗓 v3 rest |
-| 13 | Edge sidebar panel | 🗓 v3 |
+| 13 | Edge sidebar panel | ✅ v2.6 (launcher-window only, no overlay) |
 | 14 | Left dashboard/feed page | 🗓 v3 |
 | 15 | Digital wellbeing timers / Pomodoro | 🗓 v3 |
 | 16 | App lock + hidden space (biometric/PIN) | ✅ v2 partial (hide apps); 🗓 v3 lock |
@@ -136,7 +144,6 @@ Own implementations only; no copied OS assets or branding.
 ### v3 candidates
 
 - Smart stack interactive widgets / widget stack
-- Smart sidebar / edge panel
 - Icon pull-down one-hand gesture
 - Super folders/icons (1×2 / 2×1 / 2×2 cards)
 - Modular bento widget/control center

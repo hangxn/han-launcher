@@ -19,6 +19,20 @@ universal APK:
 - Without QuickStep: recents and system gesture navigation stay with
   your phone's system, the home screen and app drawer are Han Launcher
 
+## What's new in v2.6.0
+
+- **Smart sidebar (edge panel)**: a thin handle on the screen edge
+  (right by default) — tap it or swipe it inward and a liquid-glass
+  panel slides in with your pinned apps (tap to launch, long-press to
+  unpin, "+" to pin more, up to 12, order kept) plus quick actions:
+  flashlight, Han settings, all apps, wallpaper. Settings under
+  Gerakan & Animasi: on/off, left/right side, vertical handle
+  position, and a pinned-app picker. The panel also opens from the
+  long-press home menu ("Sidebar tepi") even with the handle off.
+  Honest limit: the sidebar lives inside the launcher window only
+  (no overlay permission), so it does not float over other apps;
+  pinned icons are the apps' original icons.
+
 ## What's new in v2.5.0
 
 - **Enlarged folders**: long-press any folder → Ukuran 1×1 / 2×1 /

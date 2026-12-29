@@ -41,6 +41,10 @@ object HanPrefs {
     const val KEY_DRAWER_COLUMNS = "han_drawer_columns"
     const val KEY_ICON_CORNER = "han_icon_corner"
     const val KEY_WIDGET_OPACITY = "han_widget_opacity"
+    const val KEY_SIDEBAR = "han_sidebar"
+    const val KEY_SIDEBAR_SIDE = "han_sidebar_side"
+    const val KEY_SIDEBAR_Y = "han_sidebar_y"
+    const val KEY_SIDEBAR_APPS = "han_sidebar_apps"
 
     const val MODE_STANDARD = "standard"
     const val MODE_DRAWER = "drawer"
@@ -151,6 +155,32 @@ object HanPrefs {
     /** Widget opacity 10..100, 100 = fully opaque (default). */
     fun widgetOpacity(context: Context): Int =
         prefs(context).getInt(KEY_WIDGET_OPACITY, 100).coerceIn(10, 100)
+
+    /** Edge sidebar handle. Default ON (right edge); panel also opens
+     *  from the long-press home menu when the handle is off. */
+    fun sidebarEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SIDEBAR, true)
+
+    /** Sidebar side: "kanan" (default) or "kiri". */
+    fun sidebarSide(context: Context): String =
+        prefs(context).getString(KEY_SIDEBAR_SIDE, "kanan") ?: "kanan"
+
+    /** Sidebar handle vertical position, % of screen height, 20..80. */
+    fun sidebarY(context: Context): Int =
+        prefs(context).getInt(KEY_SIDEBAR_Y, 50).coerceIn(20, 80)
+
+    /** Pinned sidebar apps as flattened component names, in user order.
+     *  Stored newline-joined (a StringSet would lose the order). */
+    fun sidebarApps(context: Context): List<String> {
+        val raw = prefs(context).getString(KEY_SIDEBAR_APPS, "") ?: ""
+        return raw.split("\n").filter { it.isNotBlank() }
+    }
+
+    fun setSidebarApps(context: Context, apps: List<String>) {
+        prefs(context).edit()
+            .putString(KEY_SIDEBAR_APPS, apps.distinct().joinToString("\n"))
+            .apply()
+    }
 
     fun iconPack(context: Context): String =
         prefs(context).getString(KEY_ICON_PACK, "") ?: ""

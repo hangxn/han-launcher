@@ -1284,6 +1284,8 @@ public class Launcher extends StatefulActivity<LauncherState>
             ((app.lws.launcherc.han.HanInfoView) hanInfo).refresh();
         }
         app.lws.launcherc.han.HanHomeMenu.INSTANCE.refreshAmbient(this);
+        // Han Launcher v2.6: edge sidebar handle follows settings.
+        app.lws.launcherc.han.HanSidebar.INSTANCE.refresh(this);
         // Han Launcher v2.4: pick up drawer category toggle/selection.
         if (mAppsView != null) {
             mAppsView.refreshHanCategories();
