@@ -191,8 +191,9 @@ object HanSidebar {
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
 
-            fun cell(iconView: View, text: String, onTap: () -> Unit,
-                     onLong: (() -> Unit)? = null) {
+            // onTap last so trailing-lambda calls bind to it, not onLong.
+            fun cell(iconView: View, text: String,
+                     onLong: (() -> Unit)? = null, onTap: () -> Unit) {
                 val box = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
